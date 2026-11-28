@@ -1,7 +1,7 @@
 import { inspect } from 'node:util';
 
 import { API, type RequestHandlerError, type RequestHandlerErrorType } from '@ayako/api';
-import { decrypt, ScopedLogger } from '@ayako/utility';
+import { decrypt, SatelliteChannel, ScopedLogger } from '@ayako/utility';
 import {
  SlashCommandStringOption,
  type ContextMenuCommandBuilder,
@@ -56,7 +56,7 @@ export enum PluginName {
  ComponentBuilder = 'component-builder',
  Info = 'info',
  Welcome = 'welcome',
- // RP = 'rp',
+ RP = 'rp',
  // VoiceHubs = 'voice-hubs',
  // Suggestions = 'suggestions',
  Giveaways = 'giveaways',
@@ -137,6 +137,12 @@ export default abstract class Plugin<
  customBotsAreGlobal?: boolean;
  getCustomBotTargets?: () => Promise<Array<{ token: string; guildId: string }>>;
  getUniversalCommands?: () => RESTPostAPIChatInputApplicationCommandsJSONBody[];
+ getGuildCommands?: (
+  guildId: string,
+  botId: string,
+ ) => Promise<RESTPostAPIChatInputApplicationCommandsJSONBody[]>;
+
+ onReady?: () => Promise<void>;
 
  onEmojiSyncTokenInvalid?: (token: string) => Promise<void>;
 
@@ -152,6 +158,12 @@ export default abstract class Plugin<
  getPluginAPI = (guildId = 'plugin-bot-api'): API => {
   const token = this.getPluginBotToken();
   return token ? this.client.getTokenAPI(token, guildId) : this.client.getBaseAPI(guildId);
+ };
+
+ reconcileSatellites = () => {
+  this.client.cache.cachePub
+   .publish(SatelliteChannel.Reconcile, '')
+   .catch((e: Error) => this.nonFatalError(e, 'reconcileSatellites'));
  };
 
  invalidateGuildAPI = (guildId: string) => {

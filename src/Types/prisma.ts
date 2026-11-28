@@ -105,6 +105,7 @@ export interface DataBaseTables {
  giveawayActivity: PrismaTables.GiveawayActivity;
  giveawayEntryActivity: PrismaTables.GiveawayEntryActivity;
  giveawayPrize: PrismaTables.GiveawayPrize;
+ rPSetting: PrismaTables.RPSetting;
 }
 
 export type PrismaModelName = keyof Prisma.TypeMap['model'];
