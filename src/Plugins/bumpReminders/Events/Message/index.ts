@@ -1,17 +1,11 @@
-import type { GatewayDispatchEvents } from '@discordjs/core';
-
-import type { ExtractPayload } from '../../../../Types/gateway.js';
-import { matches } from '../../Classes/Providers.js';
+import { matches, withinReplyWindow, type BumpMessage } from '../../Classes/Providers.js';
 import { origin } from '../../Classes/Routes.js';
 import type BumpRemindersPlugin from '../../Plugin.js';
 
 const replyDeleteDelayMs = 5000;
 
-export default async function (
- this: BumpRemindersPlugin,
- data: ExtractPayload<GatewayDispatchEvents.MessageCreate>,
-) {
- if (!data.guild_id || !data.author.bot) return;
+export default async function (this: BumpRemindersPlugin, data: BumpMessage) {
+ if (!data.guild_id || !data.author.bot || !withinReplyWindow(data)) return;
 
  const candidates = await this.bumps.activeForBot(data.guild_id, data.author.id);
  const matched = candidates.filter((setting) => matches(setting, data));

@@ -3,7 +3,13 @@ import { describe, it } from 'node:test';
 
 import { BumpMatchSource, type BumpReminderSetting } from '@ayako/database';
 
-import { bumpCommand, isConfigured, matches, providerTemplates } from './Providers.js';
+import {
+ bumpCommand,
+ isConfigured,
+ matches,
+ providerTemplates,
+ withinReplyWindow,
+} from './Providers.js';
 
 const setting = (overrides: Partial<BumpReminderSetting>) =>
  ({
@@ -121,5 +127,22 @@ describe('providerTemplates', () => {
 
   const s = setting({ matchSource: disboard.matchSource, matchText: disboard.matchText });
   assert.equal(matches(s, message({ embeds: [{ description: 'Bump done! :thumbsup:' }] })), true);
+ });
+});
+
+describe('withinReplyWindow', () => {
+ const snowflakeAt = (ms: number) => String((BigInt(ms) - 1420070400000n) << 22n);
+ const now = Date.UTC(2026, 10, 17, 12);
+
+ it('accepts a message edited inside the interaction reply window', () => {
+  assert.equal(withinReplyWindow(message({ id: snowflakeAt(now - 14 * 60_000) }), now), true);
+ });
+
+ it('ignores later edits to an old message', () => {
+  assert.equal(withinReplyWindow(message({ id: snowflakeAt(now - 16 * 60_000) }), now), false);
+ });
+
+ it('ignores a message without a readable id', () => {
+  assert.equal(withinReplyWindow(message({ id: 'abc' }), now), false);
  });
 });

@@ -2,8 +2,11 @@ import { BumpMatchSource, type BumpReminderSetting } from '@ayako/database';
 import type { GatewayDispatchEvents } from '@discordjs/core';
 
 import type { ExtractPayload } from '../../../Types/gateway.js';
+import { snowflakeToMs } from '../../../Util/snowflakeToMs.js';
 
-type BumpMessage = ExtractPayload<GatewayDispatchEvents.MessageCreate>;
+export type BumpMessage = ExtractPayload<GatewayDispatchEvents.MessageUpdate>;
+
+const replyWindowMs = 15 * 60 * 1000;
 
 export type ProviderTemplate = {
  name: string;
@@ -71,6 +74,9 @@ export const matches = (setting: BumpReminderSetting, msg: BumpMessage): boolean
   Boolean(value?.toLowerCase().includes(needle)),
  );
 };
+
+export const withinReplyWindow = (msg: BumpMessage, now = Date.now()): boolean =>
+ now - (snowflakeToMs(msg.id) ?? 0) <= replyWindowMs;
 
 export const providerName = (setting: BumpReminderSetting, fallback: string): string =>
  (setting.name?.trim().length ? setting.name.trim() : fallback);

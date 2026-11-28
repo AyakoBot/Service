@@ -20,7 +20,7 @@ import {
 } from '../settings/SettingsSchema.js';
 
 import Bumps from './Classes/Bumps.js';
-import { providerName } from './Classes/Providers.js';
+import { providerName, type BumpMessage } from './Classes/Providers.js';
 import {
  commandNameTransform,
  cooldownIsSane,
@@ -30,10 +30,13 @@ import {
  templateVirtual,
 } from './Classes/settingsFields.js';
 import interactionCreate from './Events/InteractionCreate/index.js';
-import messageCreate from './Events/MessageCreate/index.js';
+import message from './Events/Message/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
 
-type Events = GatewayDispatchEvents.MessageCreate | GatewayDispatchEvents.InteractionCreate;
+type Events =
+ | GatewayDispatchEvents.MessageCreate
+ | GatewayDispatchEvents.MessageUpdate
+ | GatewayDispatchEvents.InteractionCreate;
 
 type BumpRemindersLanguage = typeof en;
 export type BumpRemindersTranslator = TranslatorType<BumpRemindersLanguage> & { base: BaseLang };
@@ -67,12 +70,8 @@ export default class BumpRemindersPlugin extends Plugin<Events, BumpRemindersLan
  };
 
  eventHandlers = {
-  MESSAGE_CREATE: (data) => {
-   if (!this.isLiveFor(data.guild_id ?? '')) return;
-   if (!this.isEnabled()) return;
-
-   messageCreate.call(this, data);
-  },
+  MESSAGE_CREATE: (data) => this.onMessage(data),
+  MESSAGE_UPDATE: (data) => this.onMessage(data),
   INTERACTION_CREATE: (data) => {
    if (!this.isLiveFor(data.guild_id ?? '')) return;
    if (!this.isEnabled()) return;
@@ -83,6 +82,13 @@ export default class BumpRemindersPlugin extends Plugin<Events, BumpRemindersLan
  /* eslint-enable @typescript-eslint/naming-convention */
 
  bumps = new Bumps(this);
+
+ onMessage = (data: BumpMessage) => {
+  if (!this.isLiveFor(data.guild_id ?? '')) return;
+  if (!this.isEnabled()) return;
+
+  message.call(this, data);
+ };
 
  constructor(client: Client) {
   super(client);
