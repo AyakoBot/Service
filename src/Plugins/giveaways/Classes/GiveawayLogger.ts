@@ -25,6 +25,7 @@ import {
  hasReward,
  rel,
 } from '../Util/container.js';
+import { fromRow } from '../Util/giveawayDefaults.js';
 
 import { GiveawaysRoute } from './Routes.js';
 
@@ -163,8 +164,7 @@ export default class GiveawayLogger {
  notifyWinners = async (giveaway: Giveaway, winners: string[]): Promise<string[]> => {
   if (!winners.length) return [];
 
-  const setting = await this.setting(giveaway.guild);
-  if (setting && !setting.dmWinners) return [];
+  if (!fromRow(await this.setting(giveaway.guild)).dmWinners) return [];
 
   const t = await this.plugin.t(giveaway.guild);
   const api = await this.plugin.api(giveaway.guild);

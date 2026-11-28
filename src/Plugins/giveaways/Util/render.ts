@@ -1,22 +1,26 @@
+import { RequestHandlerError } from '@ayako/api';
 import type { Giveaway } from '@ayako/database';
 
 import { MessagePayload } from '../../../Classes/abstracts/MessagePayload.js';
 import { coalesceMs, origin } from '../constants.js';
 import type GiveawaysPlugin from '../Plugin.js';
 
+import { authorAPI } from './authorAPI.js';
 import { resolveSurface } from './resolveSurface.js';
 
 const pending = new Map<string, NodeJS.Timeout>();
 
 const write = async function (this: GiveawaysPlugin, giveaway: Giveaway) {
- const surface = await resolveSurface.call(this, giveaway);
+ const api = await authorAPI.call(this, giveaway.guild, giveaway.channel, giveaway.message);
+ const surface = await resolveSurface.call(this, giveaway, api);
 
- await new MessagePayload(this.client, { origin, reason: 'Updating giveaway' })
+ const res = await new MessagePayload(this.client, { origin, reason: 'Updating giveaway' })
   .setFlags(surface.flags)
   .setContent(surface.content)
   .setEmbeds(surface.embeds)
   .setComponents(surface.components)
-  .edit(giveaway.channel, giveaway.message, giveaway.guild, await this.api(giveaway.guild));
+  .edit(giveaway.channel, giveaway.message, giveaway.guild, api);
+ if (res instanceof RequestHandlerError) this.nonFatalError(res, 'renderGiveaway');
 };
 
 export const cancelRender = (messageId: string) => {

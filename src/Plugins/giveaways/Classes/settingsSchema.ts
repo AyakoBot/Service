@@ -2,6 +2,7 @@ import { PresenceActivityType, type GiveawaySetting } from '@ayako/database';
 import { ChannelType } from 'discord-api-types/v10';
 
 import { EmoteName } from '../../../Classes/EmoteName.js';
+import { customBotOnly } from '../../../Util/botProfile.js';
 import { parseColor } from '../../../Util/parseColor.js';
 import { EditorType } from '../../settings/EditorType.js';
 import {
@@ -70,11 +71,6 @@ export const colorTransform: FieldTransform = async (value) => {
 
  return parseColor(raw) === null ? { error: en.errors.invalidColor } : { value: raw };
 };
-
-const customBotOnly = (row: Row) => ({
- ok: Boolean(row.botToken),
- reason: en.settings.reasons.customBotOnly,
-});
 
 const settingsSchema: SettingsSchemaDef = {
  table: 'giveawaySetting',
@@ -221,7 +217,7 @@ const settingsSchema: SettingsSchemaDef = {
      editor: EditorType.PresenceActivityType,
      emote: EmoteName.Activity,
      arity: FieldArity.Single,
-     showIf: customBotOnly,
+     showIf: customBotOnly(en.settings.reasons.customBotOnly),
      label: (t: GiveawaysTranslator) => t.settings.fields.presenceType(),
      description: (t: GiveawaysTranslator) => t.settings.descriptions.presenceType(),
      options: Object.values(PresenceActivityType).map((value) => ({
@@ -233,7 +229,7 @@ const settingsSchema: SettingsSchemaDef = {
      column: 'presenceText',
      editor: EditorType.String,
      emote: EmoteName.Message,
-     showIf: customBotOnly,
+     showIf: customBotOnly(en.settings.reasons.customBotOnly),
      label: (t: GiveawaysTranslator) => t.settings.fields.presenceText(),
      description: (t: GiveawaysTranslator) => t.settings.descriptions.presenceText(),
     },
@@ -242,7 +238,7 @@ const settingsSchema: SettingsSchemaDef = {
      editor: EditorType.String,
      emote: EmoteName.Emoji,
      transform: giveawayPresenceEmojiTransform,
-     showIf: customBotOnly,
+     showIf: customBotOnly(en.settings.reasons.customBotOnly),
      label: (t: GiveawaysTranslator) => t.settings.fields.presenceEmoji(),
      description: (t: GiveawaysTranslator) => t.settings.descriptions.presenceEmoji(),
     },

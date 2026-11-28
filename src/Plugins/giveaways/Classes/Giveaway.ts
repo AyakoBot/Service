@@ -29,6 +29,7 @@ import { buildList, hasReward } from '../Util/container.js';
 import { readOptions, toRowData } from '../Util/giveawayOptions.js';
 import { buildPrizeModal, prizeSavedNote, readPrizeModal } from '../Util/prizeModal.js';
 import renderGiveaway, { renderSoon } from '../Util/render.js';
+import requireCommandPerms from '../Util/requireCommandPerms.js';
 import requireManager from '../Util/requireManager.js';
 import { failedRequirements, needsActivity, requirementNote } from '../Util/requirements.js';
 
@@ -328,7 +329,9 @@ export default class Giveaway extends DBGiveaway {
  }
 
  async reroll(cmd: APIChatInputApplicationCommandInteraction | APIMessageComponentInteraction) {
-  if (cmd.type === InteractionType.MessageComponent) requireManager(cmd);
+  if (cmd.type === InteractionType.MessageComponent) {
+   await requireCommandPerms.call(this.plugin, cmd);
+  }
 
   const giveaway = await this.getEnded(GiveawayErrors.noEndedFound);
   if (!canReroll(giveaway)) throw new Error(GiveawayErrors.noEndedFound);

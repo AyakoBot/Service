@@ -7,6 +7,7 @@ import type Client from '../../../Classes/Client.js';
 import { arm, disarm, isArmed, stripMarkerPrefix } from '../../../Util/schedule.js';
 import { origin } from '../constants.js';
 import type GiveawaysPlugin from '../Plugin.js';
+import { authorAPI } from '../Util/authorAPI.js';
 import { bonusSnapshot, entriesFor } from '../Util/bonusEntries.js';
 import { buildAnnouncement, hasClaimFlow, pingedWinners } from '../Util/container.js';
 import { drawWeighted, excluding, planReroll } from '../Util/draw.js';
@@ -129,7 +130,12 @@ export default class GiveawayEngine {
  deleteAnnouncement = async (giveaway: Giveaway) => {
   if (!giveaway.announceMessage) return;
 
-  const api = await this.plugin.api(giveaway.guild);
+  const api = await authorAPI.call(
+   this.plugin,
+   giveaway.guild,
+   giveaway.channel,
+   giveaway.announceMessage,
+  );
   const res = await api.channels.deleteMessage(giveaway.channel, giveaway.announceMessage, {
    origin,
    reason: 'Replacing giveaway winner announcement',

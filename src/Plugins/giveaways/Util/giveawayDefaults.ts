@@ -25,7 +25,7 @@ export const fromRow = (row: GiveawaySetting | null): GiveawayDefaults => ({
  collectSeconds: positive(row?.collectSeconds),
  accentColor: row?.accentColor ?? null,
  logChannel: row?.logChannel ?? null,
- dmWinners: row?.dmWinners ?? true,
+ dmWinners: row?.dmWinners ?? false,
  trackActivity: row?.trackActivity ?? false,
  botToken: row?.botToken ?? null,
 });

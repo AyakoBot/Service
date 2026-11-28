@@ -1,4 +1,4 @@
-import { decrypt, SatelliteChannel } from '@ayako/utility';
+import { decrypt } from '@ayako/utility';
 import {
  SlashCommandBooleanOption,
  SlashCommandBuilder,
@@ -301,12 +301,6 @@ export default class GiveawaysPlugin extends Plugin<Events, GiveawaysLanguage> {
     return [];
    }
   });
- };
-
- reconcileSatellites = () => {
-  this.client.cache.cachePub
-   .publish(SatelliteChannel.Reconcile, '')
-   .catch((e: Error) => this.nonFatalError(e, 'reconcileSatellites'));
  };
 
  invalidateToken = async (cipher: string): Promise<void> => {

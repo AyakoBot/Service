@@ -73,7 +73,7 @@ model GiveawaySetting {
  accentColor    String?  @db.VarChar
 
  logChannel String? @db.VarChar
- dmWinners  Boolean @default(true)
+ dmWinners  Boolean @default(false)
 
  botToken      String?               @db.VarChar
  presenceType  PresenceActivityType?

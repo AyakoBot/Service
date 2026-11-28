@@ -1,3 +1,4 @@
+import type { API } from '@ayako/api';
 import type { Giveaway, Prisma } from '@ayako/database';
 import {
  MessageFlags,
@@ -102,10 +103,10 @@ const designSurface = async function (
 export const resolveSurface = async function (
  this: GiveawaysPlugin,
  giveaway: Giveaway,
+ api?: API,
 ): Promise<GiveawaySurface> {
  const t = await this.t(giveaway.guild);
- const api = await this.api(giveaway.guild);
- const emotes = this.client.emojis.for(api);
+ const emotes = this.client.emojis.for(api ?? (await this.api(giveaway.guild)));
 
  if (giveaway.design) return designSurface.call(this, t, emotes, giveaway);
 
