@@ -1,5 +1,5 @@
 import { PresenceActivityType, type WelcomeSetting } from '@ayako/database';
-import { decrypt, LogLevel, SatelliteChannel } from '@ayako/utility';
+import { decrypt, LogLevel } from '@ayako/utility';
 import { ContextMenuCommandBuilder, SlashCommandSubcommandBuilder } from '@discordjs/builders';
 import {
  ApplicationCommandType,
@@ -164,12 +164,6 @@ export default class WelcomePlugin extends Plugin<Events, WelcomeLanguage> {
     return [];
    }
   });
- };
-
- reconcileSatellites = () => {
-  this.client.cache.cachePub
-   .publish(SatelliteChannel.Reconcile, '')
-   .catch((e: Error) => this.nonFatalError(e, 'reconcileSatellites'));
  };
 
  invalidateToken = async (cipher: string): Promise<void> => {

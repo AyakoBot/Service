@@ -18,6 +18,7 @@ import type { GreetingKind } from '../Classes/Enums.js';
 import type WelcomePlugin from '../Plugin.js';
 
 import { pickRandomGif } from './gifPool.js';
+import { pingContent, withPings } from './greetingPings.js';
 import { getGreetingConfig, type GreetingConfig } from './welcomeConfig.js';
 import { hasGifPlaceholder, unfilledMediaSlot } from './welcomePlaceholders.js';
 
@@ -64,15 +65,6 @@ const resolveContent = async function (
  return null;
 };
 
-const buildPingContent = (config: GreetingConfig, user: APIUser) =>
- [
-  config.pingJoin ? `<@${user.id}>` : '',
-  config.pingRoles.map((r) => `<@&${r}>`).join(' '),
-  config.pingUsers.map((u) => `<@${u}>`).join(' '),
- ]
-  .filter((p) => p.length)
-  .join('\n');
-
 export default async function sendGreeting(
  this: WelcomePlugin,
  kind: GreetingKind,
@@ -80,6 +72,8 @@ export default async function sendGreeting(
  user: APIUser,
  force = false,
 ): Promise<boolean> {
+ if (user.bot) return false;
+
  const row = await this.client.db.client.welcomeSetting.findUnique({ where: { id: guildId } });
  if (!row) return false;
 
@@ -101,7 +95,6 @@ export default async function sendGreeting(
   );
  }
  const content = unfilled ? null : resolved;
- const pings = buildPingContent(config, user);
 
  const payload = new MessagePayload(this.client, {
   origin: this.name,
@@ -118,15 +111,14 @@ export default async function sendGreeting(
   if (gif && !usesGif) {
    components.push({ type: ComponentType.MediaGallery, items: [{ media: { url: gif } }] });
   }
-  if (pings) components.push({ type: ComponentType.TextDisplay, content: pings });
-  payload.setComponents(components).addFlags(MessageFlags.IsComponentsV2);
+  payload.setComponents(withPings(components, config, user)).addFlags(MessageFlags.IsComponentsV2);
  } else {
   const t = await this.t(guildId);
   const embed: APIEmbed = content?.embed
    ? interpolate(content.embed, vars)
    : { description: t.defaults[kind](vars) };
   if (gif && !(content?.embed && hasGifPlaceholder(content.embed))) embed.image = { url: gif };
-  payload.setEmbeds([embed]).setContent(pings || null);
+  payload.setEmbeds([embed]).setContent(pingContent(config, user) || null);
  }
 
  const sent = await payload.send();
