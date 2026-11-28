@@ -1086,6 +1086,10 @@ export default class BaseTicket extends BaseTicketLogger {
   return null;
  }
 
+ async releaseIfUserLeft(): Promise<boolean> {
+  return false;
+ }
+
  async startsWithPrefix(content: string) {
   const ticket = await this.getTicket();
   return !!this.matchingPrefix(content, ticket.settings.sendMessagePrefixes);
@@ -1133,7 +1137,7 @@ export default class BaseTicket extends BaseTicketLogger {
    msg,
    { name, emote: emotes.member },
    await this.mirrorImage(false, msg.author_id),
-   await this.forwardLabels(),
+   await this.forwardLabels(msg),
   );
 
   await this.sendMessage(
@@ -1210,15 +1214,6 @@ export default class BaseTicket extends BaseTicketLogger {
   return fetched instanceof RequestHandlerError ? null : fetched;
  }
 
- async forwardLabels() {
-  const ticket = await this.getTicket();
-  const t = await this.plugin.t(ticket.settings.guild);
-  return {
-   forwardedFromLabel: t.forwardedFrom(),
-   forwardUnavailableLabel: t.forwardSourceUnavailable(),
-  };
- }
-
  async findMirror(originalId: string): Promise<MirrorRef | null> {
   const ticket = await this.getTicket();
 
@@ -1286,7 +1281,7 @@ export default class BaseTicket extends BaseTicketLogger {
      msg,
      author,
      await this.mirrorImage(mirror.isDm, msg.author_id),
-     await this.forwardLabels(),
+     await this.forwardLabels(msg, mirror.isDm),
     ).toJSON(),
    ])
    .setFlags(MessageFlags.IsComponentsV2);

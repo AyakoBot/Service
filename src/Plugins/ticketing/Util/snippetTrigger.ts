@@ -9,8 +9,10 @@ import type TicketPlugin from '../Plugin.js';
 import { savePick } from './contactPick.js';
 import getForceOpenableKinds from './getForceOpenableKinds.js';
 import isSettingsStaff from './isSettingsStaff.js';
+import replyFailure from './replyFailure.js';
 import { resolveTicketByChannel, resolveTicketByStaffThread } from './resolveTicket.js';
 import { outcomeContainer, postSnippet, TagFeedback } from './runSnippet.js';
+import { snippetErrorText } from './snippetErrorText.js';
 import { parseTagCommands, planContact, TagStage, tagIssue } from './tagCommands.js';
 
 type MessageCreateData = ExtractPayload<GatewayDispatchEvents.MessageCreate>;
@@ -117,7 +119,18 @@ export const snippetTrigger = async function (
   feedback: TagFeedback.Note,
  });
 
- if (failure) this.nonFatalError(new Error(failure), 'snippetTrigger');
+ if (failure) {
+  this.nonFatalError(new Error(failure), 'snippetTrigger');
+  await replyFailure.call(
+   this,
+   dbTicket.settings,
+   msg,
+   snippetErrorText(await this.t(msg.guild_id), failure, {
+    name: match.snippet.name,
+    trigger: match.snippet.trigger || '',
+   }),
+  );
+ }
 
  return true;
 };

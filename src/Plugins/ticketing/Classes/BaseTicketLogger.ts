@@ -31,6 +31,7 @@ import getUser from '../../../Util/getUser.js';
 import languageFunctions from '../../../Util/languageFunctions.js';
 import { avatarUrl } from '../../../Util/placeholderVars.js';
 import type TicketPlugin from '../Plugin.js';
+import forwardSourceLabel from '../Util/forwardSource.js';
 import { isChannelKind } from '../Util/ticketName.js';
 import {
  encodeContext,
@@ -298,7 +299,7 @@ export default abstract class BaseTicketLogger {
   );
 
   container.setAccentColor(Colors.Success);
-  cloneMessageIntoContainer.call(container, message);
+  cloneMessageIntoContainer.call(container, message, await this.forwardLabels(message));
   payload.setFlags(MessageFlags.IsComponentsV2).setComponents([container.toJSON()]);
  }
 
@@ -337,14 +338,32 @@ export default abstract class BaseTicketLogger {
      )
    : undefined;
 
+  const labels = await this.forwardLabels(message);
   const container = new ContainerBuilder();
   cloneMessageIntoContainer.call(
    container,
    message,
-   thumbnail ? { authorName, rawAuthor: true, thumbnail } : { authorName, rawAuthor: true },
+   thumbnail
+    ? { authorName, rawAuthor: true, thumbnail, ...labels }
+    : { authorName, rawAuthor: true, ...labels },
   );
 
   return container;
+ }
+
+ async forwardLabels(message: GatewayMessageDeleteDispatchData | RMessage | null, toDm = false) {
+  const ticket = await this.getTicket();
+  const t = await this.plugin.t(ticket.settings.guild);
+  const hidden = toDm && ticket.settings.anonymousRelay;
+  const source =
+   message && 'content' in message && !hidden
+    ? await forwardSourceLabel.call(this.client, message, t)
+    : null;
+
+  return {
+   forwardedFromLabel: source ?? t.forwardedFrom(),
+   forwardUnavailableLabel: t.forwardSourceUnavailable(),
+  };
  }
 
  async messageEditedLog(payload: MessagePayload, logOpts: LogOpts<LogType.MessageEdited>) {
@@ -366,7 +385,7 @@ export default abstract class BaseTicketLogger {
   });
 
   const container = this.createMessageContainer(authorName).setAccentColor(Colors.Loading);
-  cloneMessageIntoContainer.call(container, message);
+  cloneMessageIntoContainer.call(container, message, await this.forwardLabels(message));
 
   payload.setFlags(MessageFlags.IsComponentsV2).setComponents([container.toJSON()]);
  }
@@ -390,7 +409,7 @@ export default abstract class BaseTicketLogger {
   });
 
   const container = this.createMessageContainer(authorName).setAccentColor(Colors.Danger);
-  cloneMessageIntoContainer.call(container, message);
+  cloneMessageIntoContainer.call(container, message, await this.forwardLabels(message));
 
   payload.setFlags(MessageFlags.IsComponentsV2).setComponents([container.toJSON()]);
  }

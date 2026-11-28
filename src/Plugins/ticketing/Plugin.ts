@@ -227,12 +227,6 @@ export default class TicketPlugin extends Plugin<Events, APILanguage> {
   });
  }
 
- reconcileSatellites = () => {
-  this.client.cache.cachePub
-   .publish(SatelliteChannel.Reconcile, '')
-   .catch((e: Error) => this.nonFatalError(e, 'reconcileSatellites'));
- };
-
  invalidateToken = async (cipher: string): Promise<void> => {
   await this.client.db.client.ticketSetting.updateMany({
    where: { botToken: cipher },

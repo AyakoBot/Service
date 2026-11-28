@@ -7,6 +7,7 @@ import {
  ButtonStyle,
  InteractionType,
  MessageFlags,
+ RESTJSONErrorCodes,
  type APIMessage,
  type APIMessageComponentInteraction,
  type APIModalSubmitInteraction,
@@ -17,7 +18,9 @@ import { MessagePayload } from '../../../Classes/abstracts/MessagePayload.js';
 import type Client from '../../../Classes/Client.js';
 import constants from '../../../Classes/Constants.js';
 import { Colors } from '../../../Types/index.js';
+import { isErrorCode } from '../../../Util/sentinel.js';
 import TicketPlugin from '../Plugin.js';
+import replyFailure from '../Util/replyFailure.js';
 import { settingsBotId } from '../Util/resolveDmBotApi.js';
 
 import type { SurfaceState } from './BaseTicket.js';
@@ -32,6 +35,9 @@ import { TicketRoute } from './Routes.js';
 
 const intakeLookbackLimit = 10;
 const intakeLookbackMs = 60 * 60 * 1000;
+
+const failedWith = (result: unknown, code: RESTJSONErrorCodes) =>
+ result instanceof RequestHandlerError && isErrorCode(result, code);
 
 /* eslint-disable @typescript-eslint/no-empty-object-type, @typescript-eslint/no-explicit-any */
 type AbstractCtor<T = {}> = new (...args: any[]) => T;
@@ -154,7 +160,9 @@ export function DMTicketMixin<TBase extends AbstractCtor<ChannelTicket>>(Base: T
     reason: 'Forwarding message to ticket DM channel',
    });
 
-   if (!send || send instanceof RequestHandlerError) throw new Error(DMTicketErrors.couldntSendDm);
+   if (!send || send instanceof RequestHandlerError) {
+    throw new Error(DMTicketErrors.couldntSendDm, { cause: send });
+   }
    return send;
   }
 
@@ -187,11 +195,54 @@ export function DMTicketMixin<TBase extends AbstractCtor<ChannelTicket>>(Base: T
   }
 
   async setDbEntryLeft() {
-   this.dbTicket = await this.client.db.client.ticket.update({
-    where: { id: this.id },
+   const { count } = await this.client.db.client.ticket.updateMany({
+    where: { id: this.id, dm: { not: null } },
     data: { dm: null },
-    include: { settings: true },
    });
+   await this.refreshDbTicket();
+
+   return count === 1;
+  }
+
+  async markLeft() {
+   const ticket = await this.getTicket();
+   const t = await this.plugin.t(ticket.settings.guild);
+
+   if (!(await this.setDbEntryLeft())) return;
+
+   await this.sendMessage(await this.getLeavePayload(t.ticketLeft())).catch((error: Error) =>
+    this.plugin.nonFatalError(error, this.markLeft.name),
+   );
+   await this.handleBaseLog({ type: LogType.TicketLeft, data: { userId: ticket.user } });
+   await this.renameLeftChannel();
+   await this.refreshSurface();
+  }
+
+  async releaseIfUserLeft() {
+   const ticket = await this.getTicket();
+   if (!ticket.dm || ticket.opener) return false;
+
+   const { guild, botToken } = ticket.settings;
+   const api = await this.plugin.getAPI(guild, botToken);
+   const meta = { origin: DMTicket.name, reason: 'Checking whether the ticket user left' };
+
+   const member = await api.guilds.getMember(guild, ticket.user, { ...meta, silent: true });
+   if (!failedWith(member, RESTJSONErrorCodes.UnknownMember)) return false;
+
+   const ban = await api.guilds.getMemberBan(guild, ticket.user, meta);
+   if (!(ban instanceof RequestHandlerError)) return false;
+
+   const t = await this.plugin.t(guild);
+
+   await this.client.cache.members.del(guild, ticket.user);
+   await this.forwardToDmChannel(await this.getLeavePayload(t.leftTicket())).catch((error: Error) =>
+    this.plugin.nonFatalError(error, this.releaseIfUserLeft.name),
+   );
+   await this.editInitialMessage(this.getLeaveUpdatePayload());
+   await this.unpinMessage();
+   await this.markLeft();
+
+   return true;
   }
 
   async revokeChannelAccess() {
@@ -226,19 +277,12 @@ export function DMTicketMixin<TBase extends AbstractCtor<ChannelTicket>>(Base: T
    const ticket = await this.getTicket();
    const t = await this.plugin.t(ticket.settings.guild);
 
-   await this.forwardToDmChannel(await this.getLeavePayload(t.leftTicket()));
-   await this.sendMessage(await this.getLeavePayload(t.ticketLeft())).catch((error: Error) =>
+   await this.forwardToDmChannel(await this.getLeavePayload(t.leftTicket())).catch((error: Error) =>
     this.plugin.nonFatalError(error, this.leaveSure.name),
    );
-
-   await this.handleBaseLog({ type: LogType.TicketLeft, data: { userId: ticket.user } });
    await this.unpinMessage();
-
    await this.updateMessage(cmd, this.getLeaveUpdatePayload());
-
-   await this.setDbEntryLeft();
-   await this.renameLeftChannel();
-   await this.refreshSurface();
+   await this.markLeft();
   }
 
   async renameLeftChannel() {
@@ -634,8 +678,12 @@ export function DMTicketMixin<TBase extends AbstractCtor<ChannelTicket>>(Base: T
    msg.content = this.removeSendMessagePrefixes(msg.content, sendMessagePrefixes);
    const sent = await this.cloneToDm(msg);
    if (sent) await this.react(msg);
+   else if (ticket.dm) {
+    const t = await this.plugin.t(ticket.settings.guild);
+    await replyFailure.call(this.plugin, ticket.settings, msg, t.errors.couldntSendDm());
+   }
    await this.setLastMessage();
-   return BaseTicket.prototype.messageSent.call(this, msg);
+   return BaseTicket.prototype.messageSent.call(this, msg, !sent);
   }
 
   async mirrorInternalToChannel(msg: RMessage) {
@@ -656,7 +704,7 @@ export function DMTicketMixin<TBase extends AbstractCtor<ChannelTicket>>(Base: T
     msg,
     await this.mirrorAuthor(true, msg.author_id),
     await this.mirrorImage(true, msg.author_id),
-    await this.forwardLabels(),
+    await this.forwardLabels(msg, true),
    );
 
    const sent = await this.forwardToDmChannel(
@@ -666,8 +714,16 @@ export function DMTicketMixin<TBase extends AbstractCtor<ChannelTicket>>(Base: T
     })
      .setComponents([container.toJSON()])
      .setFlags(MessageFlags.IsComponentsV2),
-   ).catch((error: Error) => {
+   ).catch(async (error: Error) => {
     this.plugin.nonFatalError(error, this.cloneToDm.name);
+
+    const unreachable = RESTJSONErrorCodes.CannotSendMessagesToThisUserDueToHavingNoMutualGuilds;
+    if (failedWith(error.cause, unreachable)) {
+     await this.markLeft().catch((leftError: Error) =>
+      this.plugin.nonFatalError(leftError, this.markLeft.name),
+     );
+    }
+
     return null;
    });
 
