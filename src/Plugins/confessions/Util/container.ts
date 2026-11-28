@@ -125,6 +125,21 @@ export const replyButton = (
   .setStyle(ButtonStyle.Secondary)
   .setLabel(t.confession.replyButton());
 
+export interface PostButtonToggles {
+ submitButton: boolean;
+ replies: boolean;
+}
+
+export const postButtons = (
+ t: ConfessionsTranslator,
+ route: RouteFn,
+ toggles: PostButtonToggles,
+ confessionId: string,
+): ButtonBuilder[] => [
+ ...(toggles.submitButton ? [submitButton(t, route)] : []),
+ ...(toggles.replies ? [replyButton(t, route, confessionId)] : []),
+];
+
 export const buildReply = (
  t: ConfessionsTranslator,
  view: ConfessionView,

@@ -14,6 +14,7 @@ import {
  buildReply,
  buildReview,
  menuButton,
+ postButtons,
  replyButton,
  submitButton,
  type ConfessionsTranslator,
@@ -152,6 +153,18 @@ describe('confession replies', () => {
 
   assert.equal(button.custom_id, 'confessions/reply_c9');
   assert.equal(button.label, 'Reply');
+ });
+
+ it('shows only the buttons the server has turned on', () => {
+  const ids = (submit: boolean, replies: boolean) =>
+   postButtons(t, route, { submitButton: submit, replies }, 'c9').map(
+    (button) => (button.toJSON() as Node).custom_id,
+   );
+
+  assert.deepEqual(ids(true, true), ['confessions/submit', 'confessions/reply_c9']);
+  assert.deepEqual(ids(false, true), ['confessions/reply_c9']);
+  assert.deepEqual(ids(true, false), ['confessions/submit']);
+  assert.deepEqual(ids(false, false), []);
  });
 
  it('puts the menu beside the reply heading and adds no bottom row', () => {

@@ -71,32 +71,38 @@ export const deleteForm = (
   .setTitle(reply ? t.forms.deleteReplyTitle() : t.forms.deleteTitle())
   .addTextDisplayComponents(new TextDisplayBuilder().setContent(t.forms.deleteBody()));
 
+interface PickerOption {
+ label: string;
+ hint: string;
+}
+
+const pickerOptions = (t: ConfessionsTranslator): Record<MenuAction, PickerOption> => ({
+ [MenuAction.Ban]: { label: t.forms.pickBan(), hint: t.forms.pickBanHint() },
+ [MenuAction.Delete]: { label: t.forms.pickDelete(), hint: t.forms.pickDeleteHint() },
+ [MenuAction.Reply]: { label: t.forms.pickReply(), hint: t.forms.pickReplyHint() },
+ [MenuAction.Report]: { label: t.forms.pickReport(), hint: t.forms.pickReportHint() },
+ [MenuAction.Reveal]: { label: t.forms.pickReveal(), hint: t.forms.pickRevealHint() },
+});
+
 export const actionPicker = (
  t: ConfessionsTranslator,
  route: RouteFn,
  confessionId: string,
- revealable: boolean,
-): ActionRowBuilder<StringSelectMenuBuilder> =>
- new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+ actions: MenuAction[],
+): ActionRowBuilder<StringSelectMenuBuilder> => {
+ const options = pickerOptions(t);
+
+ return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
   new StringSelectMenuBuilder()
    .setCustomId(route(ConfessionsRoute.MenuAction, confessionId))
    .setPlaceholder(t.forms.pickerPlaceholder())
    .addOptions(
-    new StringSelectMenuOptionBuilder()
-     .setLabel(t.forms.pickBan())
-     .setDescription(t.forms.pickBanHint())
-     .setValue(MenuAction.Ban),
-    new StringSelectMenuOptionBuilder()
-     .setLabel(t.forms.pickReport())
-     .setDescription(t.forms.pickReportHint())
-     .setValue(MenuAction.Report),
-    ...(revealable
-     ? [
-        new StringSelectMenuOptionBuilder()
-         .setLabel(t.forms.pickReveal())
-         .setDescription(t.forms.pickRevealHint())
-         .setValue(MenuAction.Reveal),
-       ]
-     : []),
+    actions.map((action) =>
+     new StringSelectMenuOptionBuilder()
+      .setLabel(options[action].label)
+      .setDescription(options[action].hint)
+      .setValue(action),
+    ),
    ),
  );
+};

@@ -11,14 +11,15 @@ import {
 } from 'discord-api-types/v10';
 
 import { findModalValue } from '../../../../Util/findModalValue.js';
-import { MenuAction, reasonField } from '../../Classes/Routes.js';
+import { ConfessionsRoute, MenuAction, reasonField } from '../../Classes/Routes.js';
 import { actionPicker, banForm, deleteForm, reportForm } from '../../Util/forms.js';
 import { IdentityError, canReveal, isAuthorOf } from '../../Util/identity.js';
-import { MenuPath, menuPath } from '../../Util/menu.js';
+import { MenuPath, carriesButton, menuPath, pickerActions } from '../../Util/menu.js';
 import { deferConfession, note } from '../../Util/respond.js';
 import type ConfessionsPlugin from '../../Plugin.js';
 
 import { reveal } from './review.js';
+import { openReplyModal } from './submit.js';
 
 type Translator = Awaited<ReturnType<ConfessionsPlugin['t']>>;
 
@@ -109,6 +110,23 @@ export const openMenu = async function (
   isAuthorOf(confession, identity, userId),
   this.confessions.reviewerAllowed(settings, cmd.member),
  );
+ const actions = pickerActions(
+  path,
+  canReveal(settings.anonymity) && Boolean(confession.author),
+  !reply && !carriesButton(cmd.message.components, route(ConfessionsRoute.Reply, confession.id)),
+ );
+
+ const picker = () =>
+  api.interactions.reply(
+   cmd.id,
+   cmd.token,
+   {
+    content: t.forms.pickerPrompt(),
+    components: [actionPicker(t, route, confession.id, actions).toJSON()],
+    flags: MessageFlags.Ephemeral,
+   },
+   meta,
+  );
 
  const paths: Record<MenuPath, () => Promise<unknown>> = {
   [MenuPath.Delete]: () =>
@@ -125,27 +143,10 @@ export const openMenu = async function (
     reportForm(t, route, confession.id, reply).toJSON(),
     meta,
    ),
-  [MenuPath.Moderate]: () =>
-   api.interactions.reply(
-    cmd.id,
-    cmd.token,
-    {
-     content: t.forms.pickerPrompt(),
-     components: [
-      actionPicker(
-       t,
-       route,
-       confession.id,
-       canReveal(settings.anonymity) && Boolean(confession.author),
-      ).toJSON(),
-     ],
-     flags: MessageFlags.Ephemeral,
-    },
-    meta,
-   ),
+  [MenuPath.Moderate]: picker,
  };
 
- await paths[path]();
+ await (actions.length > 1 ? picker() : paths[path]());
 };
 
 export const openBanForm = async function (
@@ -173,33 +174,39 @@ export const openBanForm = async function (
  );
 };
 
-const openReportForm = async function (
- this: ConfessionsPlugin,
- cmd: APIMessageComponentInteraction,
- confessionId: string,
-): Promise<void> {
- const target = await targetOf.call(this, cmd, confessionId, posted);
- if (typeof target === 'string') {
-  await replyNow.call(this, cmd, target);
-  return;
- }
+const formOpener = (form: typeof reportForm): MenuHandler =>
+ async function (
+  this: ConfessionsPlugin,
+  cmd: APIMessageComponentInteraction,
+  confessionId: string,
+ ): Promise<void> {
+  const target = await targetOf.call(this, cmd, confessionId, posted);
+  if (typeof target === 'string') {
+   await replyNow.call(this, cmd, target);
+   return;
+  }
 
- const api = await this.getAPI(target.settings.guild);
- await api.interactions.createModal(
-  cmd.id,
-  cmd.token,
-  reportForm(
-   target.t,
-   routeOf.call(this),
-   target.confession.id,
-   Boolean(target.confession.parent),
-  ).toJSON(),
-  meta,
- );
-};
+  const api = await this.getAPI(target.settings.guild);
+  await api.interactions.createModal(
+   cmd.id,
+   cmd.token,
+   form(
+    target.t,
+    routeOf.call(this),
+    target.confession.id,
+    Boolean(target.confession.parent),
+   ).toJSON(),
+   meta,
+  );
+ };
+
+const openReportForm = formOpener(reportForm);
+const openDeleteForm = formOpener(deleteForm);
 
 const menuActions: Record<MenuAction, MenuHandler> = {
  [MenuAction.Ban]: openBanForm,
+ [MenuAction.Delete]: openDeleteForm,
+ [MenuAction.Reply]: openReplyModal,
  [MenuAction.Report]: openReportForm,
  [MenuAction.Reveal]: reveal,
 };

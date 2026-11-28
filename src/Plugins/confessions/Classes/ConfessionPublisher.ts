@@ -17,8 +17,7 @@ import {
  buildReply,
  confessionTitle,
  menuButton,
- replyButton,
- submitButton,
+ postButtons,
  type ConfessionView,
  type ConfessionsTranslator,
 } from '../Util/container.js';
@@ -135,10 +134,7 @@ export default class ConfessionPublisher {
   );
   const post = buildPost(t, view, saved, vars, {
    menu,
-   buttons: [
-    ...(settings.submitButton ? [submitButton(t, route)] : []),
-    replyButton(t, route, confessionId),
-   ],
+   buttons: postButtons(t, route, settings, confessionId),
   });
   const payload = new MessagePayload(this.client, { origin, reason: 'Confession' })
    .setFlags(post.flags)

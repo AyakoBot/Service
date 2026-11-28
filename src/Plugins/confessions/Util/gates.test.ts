@@ -37,6 +37,7 @@ const clean = (over: Partial<GateInput> = {}): GateInput => ({
  recentCount: 0,
  maxPerDay: 0,
  mediaValid: true,
+ repliesClosed: false,
  ...over,
 });
 
@@ -75,6 +76,10 @@ describe('confessions gates', () => {
   assert.equal(checkGates(clean({ recentCount: 500 })), null);
   assert.equal(checkGates(clean({ recentCount: 3, maxPerDay: 3 })), GateFailure.DailyLimit);
   assert.equal(checkGates(clean({ recentCount: 2, maxPerDay: 3 })), null);
+ });
+
+ it('turns a reply away while replies are off before checking for a ban', () => {
+  assert.equal(checkGates(clean({ repliesClosed: true, banned: true })), GateFailure.RepliesOff);
  });
 });
 

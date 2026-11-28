@@ -29,6 +29,8 @@ export enum ConfessionsRoute {
 
 export enum MenuAction {
  Ban = 'ban',
+ Delete = 'delete',
+ Reply = 'reply',
  Report = 'report',
  Reveal = 'reveal',
 }

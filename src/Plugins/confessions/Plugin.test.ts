@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { PluginName } from '../../Classes/abstracts/Plugin.js';
 import type Client from '../../Classes/Client.js';
 import { EditorType } from '../settings/EditorType.js';
 import { FieldArity, assertSchemaValid } from '../settings/SettingsSchema.js';
@@ -59,6 +60,11 @@ describe('confessions plugin wiring', () => {
    (plugin as unknown as { pluginBotKey?: string }).pluginBotKey,
    'CONFESSIONS_TOKEN',
   );
+ });
+
+ it('ships the builders its saved design field is made in', () => {
+  assert.ok(plugin.dependencies.includes(PluginName.EmbedBuilder));
+  assert.ok(plugin.dependencies.includes(PluginName.ComponentBuilder));
  });
 
  it('exposes the confess and confession-bans commands', () => {

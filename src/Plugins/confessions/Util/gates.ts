@@ -1,4 +1,5 @@
 export enum GateFailure {
+ RepliesOff = 'repliesOff',
  Banned = 'banned',
  Blocked = 'blocked',
  AccountTooNew = 'accountTooNew',
@@ -12,6 +13,7 @@ export enum GateFailure {
 
 export interface GateInput {
  now: number;
+ repliesClosed: boolean;
  banned: boolean;
  blocked: boolean;
  accountCreated: number;
@@ -56,6 +58,7 @@ export const lengthBounds = (minLength: number, maxLength: number): LengthBounds
 };
 
 export const checkGates = (input: GateInput): GateFailure | null => {
+ if (input.repliesClosed) return GateFailure.RepliesOff;
  if (input.banned) return GateFailure.Banned;
  if (input.blocked) return GateFailure.Blocked;
 

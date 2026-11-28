@@ -93,7 +93,7 @@ const lengthErrors = {
 export default class ConfessionsPlugin extends Plugin<Events, ConfessionsLanguage> {
  name = 'Confessions';
  settingName = PluginName.Confessions;
- dependencies = [PluginName.Settings];
+ dependencies = [PluginName.Settings, PluginName.EmbedBuilder, PluginName.ComponentBuilder];
  tableName = 'ConfessionSetting';
  placeholders = confessionPlaceholders;
 
@@ -223,6 +223,12 @@ export default class ConfessionsPlugin extends Plugin<Events, ConfessionsLanguag
       editor: EditorType.Boolean,
       label: (t: ConfessionsTranslator) => t.settings.fields.autoThread(),
       description: (t: ConfessionsTranslator) => t.settings.descriptions.autoThread(),
+     },
+     {
+      column: 'replies',
+      editor: EditorType.Boolean,
+      label: (t: ConfessionsTranslator) => t.settings.fields.replies(),
+      description: (t: ConfessionsTranslator) => t.settings.descriptions.replies(),
      },
      {
       column: 'mode',

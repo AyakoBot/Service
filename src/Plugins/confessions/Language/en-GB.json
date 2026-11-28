@@ -88,6 +88,7 @@
   "mediaDisabled": "Image links are not allowed in confessions on this server.",
   "notReviewer": "You are not allowed to review confessions.",
   "gone": "That confession no longer exists.",
+  "repliesOff": "Replies to confessions are turned off on this server.",
   "revealUnavailable": "This server uses anonymous confessions. Staff can't reveal the author.",
   "failed": "Something went wrong sending your confession.",
   "publishFailed": "The confession could not be posted in {{channel}}: {{error}}",
@@ -119,6 +120,7 @@
    "anonymity": "Anonymity",
    "channel": "Confessions channel",
    "autoThread": "Discussion threads",
+   "replies": "Anonymous replies",
    "reviewChannel": "Review/report channel",
    "reviewerRoles": "Reviewer roles",
    "logChannel": "Log channel",
@@ -143,6 +145,7 @@
    "anonymity": "Hidden lets staff reveal and ban the real member. Anonymous never shows the member to staff, though bans and cooldowns still work without revealing who it is.",
    "channel": "Where confessions are posted. In a forum channel, each confession becomes its own post.",
    "autoThread": "Open a thread under every confession so members can discuss it. Has no effect in a forum channel, where every confession is already its own post.",
+   "replies": "Show a Reply button under every confession so members can answer it anonymously. Turning this off also stops the button on older confessions from working.",
    "reviewChannel": "Staff-only channel where confessions wait for approval and member reports arrive.",
    "reviewerRoles": "Roles allowed to approve, reject and ban. Falls back to Manage Messages.",
    "logChannel": "Where confession actions are recorded, including every reveal.",
@@ -203,7 +206,11 @@
   "pickReport": "Report confession",
   "pickReportHint": "Send it to the review/report channel.",
   "pickReveal": "Reveal author",
-  "pickRevealHint": "Moderator. Shows who sent it. The reveal is logged."
+  "pickRevealHint": "Moderator. Shows who sent it. The reveal is logged.",
+  "pickReply": "Reply to confession",
+  "pickReplyHint": "Answer it without your name on it.",
+  "pickDelete": "Delete confession",
+  "pickDeleteHint": "Remove it for everyone. This can't be undone."
  },
  "menu": {
   "reported": "Thanks. Your report has been sent to the moderators.",

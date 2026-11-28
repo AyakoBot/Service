@@ -30,6 +30,7 @@ model ConfessionSetting {
  allowMedia    Boolean             @default(false)
  numbered      Boolean             @default(true)
  submitButton  Boolean             @default(true)
+ replies       Boolean             @default(true)
  embed         String?             @db.VarChar
  components    String?             @db.VarChar
  nextNumber    Int                 @default(1)

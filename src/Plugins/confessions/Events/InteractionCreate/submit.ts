@@ -124,6 +124,16 @@ export const openReplyModal = async function (
  const parent = await this.confessions.byId(parentId);
  const api = await this.getAPI(cmd.guild_id);
 
+ if (settings?.channel && !settings.replies) {
+  await api.interactions.reply(
+   cmd.id,
+   cmd.token,
+   { content: t.errors.repliesOff(), flags: MessageFlags.Ephemeral },
+   { origin: this.name, reason: 'Confession replies off' },
+  );
+  return;
+ }
+
  if (!settings?.channel || !parent || parent.state !== ConfessionState.Posted) {
   await api.interactions.reply(
    cmd.id,
@@ -158,6 +168,7 @@ export const openReplyModal = async function (
 
 const failureMessage = (t: Translator, failure: GateFailure): string => {
  const messages: Record<GateFailure, () => string> = {
+  [GateFailure.RepliesOff]: t.errors.repliesOff,
   [GateFailure.Banned]: t.errors.banned,
   [GateFailure.Blocked]: t.errors.blocked,
   [GateFailure.AccountTooNew]: t.errors.accountTooNew,
@@ -211,6 +222,7 @@ const readIntake = async function (
 
  const failure = checkGates({
   now: Date.now(),
+  repliesClosed: reply && !settings.replies,
   banned: await this.confessions.isBanned(settings.guild, identity, userId),
   blocked: this.confessions.blocked(settings, userId, cmd.member.roles),
   accountCreated: snowflakeCreatedAt(userId),
