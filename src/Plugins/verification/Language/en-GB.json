@@ -15,13 +15,32 @@
  "log": {
   "started": "Verification Started",
   "finished": "Verification Finished",
-  "start": "> <@{{user}}> started verification"
+  "start": "> <@{{user}}> started verification",
+  "bypassed": "Verification Bypassed",
+  "bypass": "> <@{{user}}> was verified by <@{{executor}}> without a captcha"
  },
  "panelPosted": "Verification panel posted.",
+ "bypass": {
+  "success": "<@{{user}}> is now verified.",
+  "memberNotFound": "That member is not in this server.",
+  "alreadyVerified": "<@{{user}}> is already verified.",
+  "rolesFailed": "I couldn't update the roles of <@{{user}}>: {{error}}"
+ },
+ "botToken": {
+  "invalid": "That token was rejected by Discord. Copy it again from the Developer Portal.",
+  "keyMissing": "I could not securely store that token. Please report this."
+ },
  "settings": {
   "configTitle": "Verification",
   "overviewDescription": "Captcha verification for new members with optional kick timer.",
-  "groups": { "general": "General", "roles": "Roles", "kick": "Kick" },
+  "groups": {
+   "general": "General",
+   "roles": "Roles",
+   "kick": "Kick",
+   "bot": "Custom Bot",
+   "presence": "Bot Presence",
+   "profile": "Bot Profile"
+  },
   "fields": {
    "active": "Enabled",
    "channel": "Start Channel",
@@ -30,21 +49,49 @@
    "verifiedRole": "Verified Role",
    "kick": "Kick Unverified",
    "kickAfter": "Kick After",
-   "panelDesign": "Panel Design"
+   "panelDesign": "Panel Design",
+   "botToken": "Custom Bot Token",
+   "presenceType": "Activity Type",
+   "presenceText": "Activity Text",
+   "presenceEmoji": "Status Emoji",
+   "profileNick": "Nickname",
+   "profileAvatar": "Server Avatar",
+   "profileBanner": "Server Banner",
+   "profileBio": "Server Bio"
   },
   "descriptions": {
    "active": "Whether verification is enabled",
    "channel": "The channel the verification panel is posted in",
-   "logChannel": "The channel verification starts are logged in",
+   "logChannel": "The channel verification starts and bypasses are logged in",
    "pendingRole": "Role given on join and removed once verified",
    "verifiedRole": "Role given once a member verifies",
    "kick": "Kick members that stay unverified for too long. Needs a Pending Role",
    "kickAfter": "How long a member may stay unverified",
-   "panelDesign": "A design saved in the embed builder or component builder. A Verify button is added unless the design already has one. Placeholders: {{list}}"
+   "panelDesign": "A design saved in the embed builder or component builder. A Verify button is added unless the design already has one. Placeholders: {{list}}",
+   "botToken": "Run verification as your own bot instead of mine. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
+   "presenceType": "What the bot appears to be doing.",
+   "presenceText": "The text shown after the activity type.",
+   "presenceEmoji": "Emoji shown beside a Custom status.",
+   "profileNick": "The nickname the bot uses in this server.",
+   "profileAvatar": "Server-specific avatar. Paste a Discord image link.",
+   "profileBanner": "Server-specific banner. Paste a Discord image link.",
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box always looks empty even once set."
   },
   "postPanel": "Post Panel",
   "postPanelDescription": "Post a new verification panel in the start channel",
-  "reasons": { "kickOnly": "Only shown while kicking is enabled" }
+  "presenceTypes": {
+   "Playing": "Playing",
+   "Listening": "Listening to",
+   "Watching": "Watching",
+   "Competing": "Competing in",
+   "Custom": "Custom status"
+  },
+  "profileWriteFailed": "I could not update the profile. Check my permissions and try again.",
+  "presenceEmojiNotFound": "No emoji named {{name}} in this server.",
+  "reasons": {
+   "kickOnly": "Only shown while kicking is enabled",
+   "customBotOnly": "Set a custom bot token first."
+  }
  },
  "guide": {
   "title": "Verification Setup Guide",

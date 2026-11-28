@@ -23,6 +23,10 @@ model VerificationSetting {
  panelMessage    String? @db.VarChar
  panelEmbed      String? @db.VarChar
  panelComponents String? @db.VarChar
+ botToken        String?               @db.VarChar
+ presenceType    PresenceActivityType?
+ presenceText    String?               @db.VarChar
+ presenceEmoji   String?               @db.VarChar
 
  @@index([guild])
 }

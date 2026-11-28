@@ -19,7 +19,7 @@ export default async function (
  if (!pendingRole) return;
 
  const t = await this.t(data.guild_id);
- const api = await this.getAPI(data.guild_id);
+ const api = await this.getAPI(data.guild_id, verification.settings.botToken);
 
  const res = await api.guilds.addRoleToMember(data.guild_id, data.user.id, pendingRole, {
   origin,

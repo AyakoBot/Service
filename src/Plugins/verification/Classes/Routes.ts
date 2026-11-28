@@ -6,3 +6,11 @@ export enum VerificationRoute {
  Submit = 'verification/submit',
  PostPanel = 'verification/panel',
 }
+
+export enum VerificationCommand {
+ Bypass = 'bypass',
+}
+
+export enum VerificationOption {
+ User = 'user',
+}

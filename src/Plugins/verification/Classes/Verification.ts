@@ -11,9 +11,11 @@ import {
 } from '@discordjs/builders';
 import { CaptchaGenerator } from 'captcha-canvas';
 import {
+ ApplicationCommandOptionType,
  ButtonStyle,
  MessageFlags,
  TextInputStyle,
+ type APIChatInputApplicationCommandInteraction,
  type APIMessageComponentInteraction,
  type APIMessageTopLevelComponent,
  type APIModalSubmitInteraction,
@@ -30,7 +32,7 @@ import { resolveSavedContent } from '../../../Util/savedRef.js';
 import type VerificationPlugin from '../Plugin.js';
 import hasVerifyButton from '../Util/hasVerifyButton.js';
 
-import { origin, VerificationRoute } from './Routes.js';
+import { origin, VerificationOption, VerificationRoute } from './Routes.js';
 
 type Translator = Awaited<ReturnType<VerificationPlugin['t']>>;
 
@@ -57,6 +59,10 @@ export default class Verification {
 
  get guildId() {
   return this.settings.guild;
+ }
+
+ private api() {
+  return this.plugin.getAPI(this.guildId, this.settings.botToken);
  }
 
  static async fetch(
@@ -189,6 +195,54 @@ export default class Verification {
   await this.addRoles(cmd.member.user.id, cmd.member.roles, t);
  }
 
+ async bypass(cmd: APIChatInputApplicationCommandInteraction) {
+  const t = await this.plugin.t(this.guildId);
+  const option = cmd.data.options?.find((entry) => entry.name === VerificationOption.User);
+  const userId = option?.type === ApplicationCommandOptionType.User ? option.value : null;
+  const member = userId ? cmd.data.resolved?.members?.[userId] : undefined;
+
+  if (!userId || !member) {
+   ephemeralNote.call(this.plugin, cmd, t.bypass.memberNotFound());
+   return;
+  }
+
+  if (this.isVerified(member.roles)) {
+   ephemeralNote.call(this.plugin, cmd, t.bypass.alreadyVerified({ user: userId }));
+   return;
+  }
+
+  const failures = [
+   await this.removeRoles(userId, member.roles, t),
+   await this.addRoles(userId, member.roles, t),
+  ].filter((failure) => failure !== null);
+
+  if (failures.length) {
+   ephemeralNote.call(
+    this.plugin,
+    cmd,
+    t.bypass.rolesFailed({
+     user: userId,
+     error: failures.map((failure) => failure.errorMessage ?? '').join(', '),
+    }),
+   );
+   return;
+  }
+
+  await this.plugin.kicks.disarm(this.guildId, userId);
+  ephemeralNote.call(this.plugin, cmd, t.bypass.success({ user: userId }));
+  await this.log(
+   t.log.bypassed(),
+   t.log.bypass({ user: userId, executor: cmd.member?.user.id ?? '' }),
+   Colors.Success,
+  );
+ }
+
+ private isVerified(roles: string[]) {
+  const { pendingRole, verifiedRole } = this.settings;
+  if (!verifiedRole || !roles.includes(verifiedRole)) return false;
+  return !pendingRole || !roles.includes(pendingRole);
+ }
+
  async postPanel(cmd: APIMessageComponentInteraction) {
   const t = await this.plugin.t(this.guildId);
   if (!this.settings.channel) {
@@ -269,43 +323,59 @@ export default class Verification {
  }
 
  private logStart(userId: string, t: Translator) {
-  if (!this.settings.logChannel) return;
+  void this.log(t.log.started(), t.log.start({ user: userId }), Colors.Loading);
+ }
+
+ private async log(heading: string, line: string, color: number) {
+  const { logChannel } = this.settings;
+  if (!logChannel) return;
 
   const container = new ContainerBuilder()
-   .setAccentColor(Colors.Loading)
-   .addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`### ${t.log.started()}\n${t.log.start({ user: userId })}`),
-   );
+   .setAccentColor(color)
+   .addTextDisplayComponents(new TextDisplayBuilder().setContent(`### ${heading}
+${line}`));
 
-  void new MessagePayload(this.client, { origin, reason: 'Verification start log' })
-   .setFlags(MessageFlags.IsComponentsV2)
-   .setComponents([container.toJSON()])
-   .addSendTo({ channel: this.settings.logChannel, guildId: this.guildId })
-   .send();
+  const api = await this.api();
+  const res = await api.channels.createMessage(
+   logChannel,
+   {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container.toJSON()],
+    allowed_mentions: { parse: [] },
+   },
+   { origin, reason: 'Verification log' },
+  );
+  if (res instanceof RequestHandlerError) this.plugin.nonFatalError(res, 'verification log');
  }
 
  private async removeRoles(userId: string, roles: string[], t: Translator) {
   const { pendingRole } = this.settings;
-  if (!pendingRole || !roles.includes(pendingRole)) return;
+  if (!pendingRole || !roles.includes(pendingRole)) return null;
 
-  const api = await this.plugin.getAPI(this.guildId);
+  const api = await this.api();
   const res = await api.guilds.removeRoleFromMember(this.guildId, userId, pendingRole, {
    origin,
    reason: t.log.finished(),
   });
-  if (res instanceof RequestHandlerError) this.plugin.nonFatalError(res, 'remove pending role');
+  if (!(res instanceof RequestHandlerError)) return null;
+
+  this.plugin.nonFatalError(res, 'remove pending role');
+  return res;
  }
 
  private async addRoles(userId: string, roles: string[], t: Translator) {
   const { verifiedRole } = this.settings;
-  if (!verifiedRole || roles.includes(verifiedRole)) return;
+  if (!verifiedRole || roles.includes(verifiedRole)) return null;
 
-  const api = await this.plugin.getAPI(this.guildId);
+  const api = await this.api();
   const res = await api.guilds.addRoleToMember(this.guildId, userId, verifiedRole, {
    origin,
    reason: t.log.finished(),
   });
-  if (res instanceof RequestHandlerError) this.plugin.nonFatalError(res, 'add verified role');
+  if (!(res instanceof RequestHandlerError)) return null;
+
+  this.plugin.nonFatalError(res, 'add verified role');
+  return res;
  }
 
  private async updateNote(cmd: APIModalSubmitInteraction, content: string) {

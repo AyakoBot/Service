@@ -57,7 +57,7 @@ export default class VerificationKicks {
   if (!kick || !verifiedRole) return;
   if (!(await this.client.cache.roles.get(verifiedRole))) return;
 
-  const api = await this.plugin.getAPI(guildId);
+  const api = await this.plugin.getAPI(guildId, verification.settings.botToken);
   const memberRoles = await this.memberRoles(guildId, userId, api);
   if (!memberRoles) return;
   if (memberRoles.includes(verifiedRole)) return;

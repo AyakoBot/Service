@@ -1,6 +1,9 @@
 import {
+ ApplicationCommandType,
  ComponentType,
  InteractionType,
+ type APIApplicationCommandInteraction,
+ type APIChatInputApplicationCommandInteraction,
  type APIMessageComponentInteraction,
  type APIModalSubmitInteraction,
  type GatewayDispatchEvents,
@@ -8,7 +11,7 @@ import {
 
 import type { ExtractPayload } from '../../../../Types/gateway.js';
 import ephemeralNote from '../../../../Util/ephemeralNote.js';
-import { VerificationRoute } from '../../Classes/Routes.js';
+import { VerificationCommand, VerificationRoute } from '../../Classes/Routes.js';
 import Verification from '../../Classes/Verification.js';
 import type VerificationPlugin from '../../Plugin.js';
 
@@ -17,6 +20,9 @@ export default async function (
  cmd: ExtractPayload<GatewayDispatchEvents.InteractionCreate>,
 ) {
  switch (cmd.type) {
+  case InteractionType.ApplicationCommand:
+   command.call(this, cmd);
+   break;
   case InteractionType.MessageComponent:
    component.call(this, cmd);
    break;
@@ -27,6 +33,14 @@ export default async function (
    break;
  }
 }
+
+const command = async function (this: VerificationPlugin, cmd: APIApplicationCommandInteraction) {
+ if (cmd.data.type !== ApplicationCommandType.ChatInput) return;
+ if (cmd.data.name !== VerificationCommand.Bypass) return;
+
+ const chat = cmd as APIChatInputApplicationCommandInteraction;
+ run.call(this, chat, (v) => v.bypass(chat));
+};
 
 const component = async function (this: VerificationPlugin, cmd: APIMessageComponentInteraction) {
  if (cmd.data.component_type !== ComponentType.Button) return;
@@ -58,7 +72,10 @@ const modal = async function (this: VerificationPlugin, cmd: APIModalSubmitInter
 
 const run = async function (
  this: VerificationPlugin,
- cmd: APIMessageComponentInteraction | APIModalSubmitInteraction,
+ cmd:
+  | APIChatInputApplicationCommandInteraction
+  | APIMessageComponentInteraction
+  | APIModalSubmitInteraction,
  op: (verification: Verification) => Promise<unknown>,
  activeOnly = true,
 ) {
@@ -71,5 +88,9 @@ const run = async function (
   return;
  }
 
- await op(verification).catch((e: Error) => this.nonFatalError(e, 'verification interaction'));
+ const guildId = cmd.guild_id;
+ await op(verification).catch(async (e: Error) => {
+  this.nonFatalError(e, 'verification interaction');
+  ephemeralNote.call(this, cmd, (await this.t(guildId)).base.errors.unknownError());
+ });
 };

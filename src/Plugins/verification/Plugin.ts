@@ -1,4 +1,5 @@
-import type { VerificationSetting } from '@ayako/database';
+import { PresenceActivityType, type VerificationSetting } from '@ayako/database';
+import { decrypt } from '@ayako/utility';
 import { SlashCommandSubcommandBuilder } from '@discordjs/builders';
 import { ChannelType, PermissionFlagsBits, type GatewayDispatchEvents } from '@discordjs/core';
 
@@ -9,6 +10,7 @@ import Plugin, {
 } from '../../Classes/abstracts/Plugin.js';
 import type Client from '../../Classes/Client.js';
 import { EmoteName } from '../../Classes/EmoteName.js';
+import { customBotOnly } from '../../Util/botProfile.js';
 import type { ButtonAction } from '../../Util/buttonActions.js';
 import {
  countPlaceholders,
@@ -25,11 +27,19 @@ import {
  type SettingsSchemaDef,
 } from '../settings/SettingsSchema.js';
 
+import BypassCommand from './Classes/BypassCommand.js';
 import { VerificationRoute } from './Classes/Routes.js';
 import VerificationKicks from './Classes/VerificationKicks.js';
 import guildMemberAdd from './Events/GuildMemberAdd/index.js';
 import interactionCreate from './Events/InteractionCreate/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
+import {
+ BotProfilePart,
+ verificationBotTokenTransform,
+ verificationPresenceEmojiTransform,
+ verificationProfileImageTransform,
+ verificationProfileVirtual,
+} from './Util/botToken.js';
 
 type Events = GatewayDispatchEvents.GuildMemberAdd | GatewayDispatchEvents.InteractionCreate;
 
@@ -38,12 +48,21 @@ type VerificationTranslator = TranslatorType<VerificationLanguage> & { base: Bas
 
 type VerificationVirtualColumns = {
  panelDesign: string | null;
+ profileNick: string | null;
+ profileAvatar: string | null;
+ profileBanner: string | null;
+ profileBio: string | null;
 };
+
+type VerificationRow = VerificationSetting & VerificationVirtualColumns;
 
 export enum VerificationGroups {
  General = 'general',
  Roles = 'roles',
  Kick = 'kick',
+ Bot = 'bot',
+ Presence = 'presence',
+ Profile = 'profile',
 }
 
 const verificationPlaceholders = withServerPlaceholders(...countPlaceholders);
@@ -51,7 +70,7 @@ const verificationPlaceholders = withServerPlaceholders(...countPlaceholders);
 export default class VerificationPlugin extends Plugin<Events, VerificationLanguage> {
  name = 'Verification';
  settingName = PluginName.Verification;
- dependencies = [PluginName.Settings];
+ dependencies = [PluginName.Settings, PluginName.EmbedBuilder, PluginName.ComponentBuilder];
  tableName = 'VerificationSetting';
  placeholders = verificationPlaceholders;
 
@@ -90,6 +109,49 @@ export default class VerificationPlugin extends Plugin<Events, VerificationLangu
  /* eslint-enable @typescript-eslint/naming-convention */
 
  kicks = new VerificationKicks(this);
+ bypass = new BypassCommand(this);
+
+ getGuildCommands = (guildId: string, botId: string) => this.bypass.guildCommands(guildId, botId);
+
+ onReady = async () => {
+  await this.bypass.reconcile();
+ };
+
+ invalidateToken = async (cipher: string): Promise<void> => {
+  const rows = await this.client.db.client.verificationSetting.findMany({
+   where: { botToken: cipher },
+   select: { guild: true },
+  });
+  await this.client.db.client.verificationSetting.updateMany({
+   where: { botToken: cipher },
+   data: { botToken: null },
+  });
+  await Promise.all(rows.map((row) => this.bypass.sync(row.guild)));
+ };
+
+ getEmojiSyncTokens = async (): Promise<string[]> =>
+  (await this.customBotRows()).flatMap((row) => {
+   try {
+    return [decrypt(row.botToken ?? '')];
+   } catch {
+    return [];
+   }
+  });
+
+ getCustomBotTargets = async (): Promise<Array<{ token: string; guildId: string }>> =>
+  (await this.customBotRows()).flatMap((row) => {
+   try {
+    return [{ token: decrypt(row.botToken ?? ''), guildId: row.guild }];
+   } catch {
+    return [];
+   }
+  });
+
+ private customBotRows = () =>
+  this.client.db.client.verificationSetting.findMany({
+   where: { botToken: { not: null } },
+   select: { guild: true, botToken: true },
+  });
 
  constructor(client: Client) {
   super(client);
@@ -128,6 +190,9 @@ export default class VerificationPlugin extends Plugin<Events, VerificationLangu
   title: (t: VerificationTranslator) => t.settings.configTitle(),
   overviewDescription: (t: VerificationTranslator) => t.settings.overviewDescription(),
   rowLabel: (t: VerificationTranslator) => t.settings.configTitle(),
+  onChange: async (ctx) => {
+   await (ctx.plugin as VerificationPlugin).bypass.sync(ctx.guildId);
+  },
   groups: [
    {
     id: VerificationGroups.General,
@@ -223,6 +288,106 @@ export default class VerificationPlugin extends Plugin<Events, VerificationLangu
      },
     ],
    },
+   {
+    id: VerificationGroups.Bot,
+    label: (t: VerificationTranslator) => t.settings.groups.bot(),
+    emote: EmoteName.Bot,
+    fields: [
+     {
+      column: 'botToken',
+      editor: EditorType.BotToken,
+      emote: EmoteName.Lock,
+      arity: FieldArity.Single,
+      secret: true,
+      transform: verificationBotTokenTransform,
+      label: (t: VerificationTranslator) => t.settings.fields.botToken(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.botToken(),
+     },
+    ],
+   },
+   {
+    id: VerificationGroups.Presence,
+    label: (t: VerificationTranslator) => t.settings.groups.presence(),
+    emote: EmoteName.Activity,
+    fields: [
+     {
+      column: 'presenceType',
+      editor: EditorType.PresenceActivityType,
+      emote: EmoteName.Activity,
+      arity: FieldArity.Single,
+      showIf: customBotOnly(en.settings.reasons.customBotOnly),
+      label: (t: VerificationTranslator) => t.settings.fields.presenceType(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.presenceType(),
+      options: Object.values(PresenceActivityType).map((value) => ({
+       value,
+       label: (t: VerificationTranslator) => t.settings.presenceTypes[value](),
+      })),
+     },
+     {
+      column: 'presenceText',
+      editor: EditorType.String,
+      emote: EmoteName.Message,
+      showIf: customBotOnly(en.settings.reasons.customBotOnly),
+      label: (t: VerificationTranslator) => t.settings.fields.presenceText(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.presenceText(),
+     },
+     {
+      column: 'presenceEmoji',
+      editor: EditorType.String,
+      emote: EmoteName.Emoji,
+      transform: verificationPresenceEmojiTransform,
+      showIf: customBotOnly(en.settings.reasons.customBotOnly),
+      label: (t: VerificationTranslator) => t.settings.fields.presenceEmoji(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.presenceEmoji(),
+     },
+    ],
+   },
+   {
+    id: VerificationGroups.Profile,
+    label: (t: VerificationTranslator) => t.settings.groups.profile(),
+    emote: EmoteName.Image,
+    fields: [
+     {
+      column: 'profileNick',
+      editor: EditorType.String,
+      emote: EmoteName.Author,
+      arity: FieldArity.Single,
+      virtual: verificationProfileVirtual(BotProfilePart.Nick),
+      label: (t: VerificationTranslator) => t.settings.fields.profileNick(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.profileNick(),
+     },
+     {
+      column: 'profileAvatar',
+      editor: EditorType.String,
+      emote: EmoteName.Avatar,
+      arity: FieldArity.Single,
+      transform: verificationProfileImageTransform,
+      virtual: verificationProfileVirtual(BotProfilePart.Avatar),
+      label: (t: VerificationTranslator) => t.settings.fields.profileAvatar(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.profileAvatar(),
+     },
+     {
+      column: 'profileBanner',
+      editor: EditorType.String,
+      emote: EmoteName.Banner,
+      arity: FieldArity.Single,
+      transform: verificationProfileImageTransform,
+      virtual: verificationProfileVirtual(BotProfilePart.Banner),
+      label: (t: VerificationTranslator) => t.settings.fields.profileBanner(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.profileBanner(),
+     },
+     {
+      column: 'profileBio',
+      editor: EditorType.String,
+      emote: EmoteName.Paragraph,
+      arity: FieldArity.Single,
+      multiline: true,
+      virtual: verificationProfileVirtual(BotProfilePart.Bio),
+      label: (t: VerificationTranslator) => t.settings.fields.profileBio(),
+      description: (t: VerificationTranslator) => t.settings.descriptions.profileBio(),
+     },
+    ],
+   },
   ],
   guide: {
    title: (t: VerificationTranslator) => t.guide.title(),
@@ -269,8 +434,5 @@ export default class VerificationPlugin extends Plugin<Events, VerificationLangu
     },
    ],
   },
- } satisfies SettingsSchemaDef<
-  VerificationSetting & VerificationVirtualColumns,
-  VerificationTranslator
- >;
+ } satisfies SettingsSchemaDef<VerificationRow, VerificationTranslator>;
 }
