@@ -32,6 +32,7 @@ const { default: pluginConfessions } = await import('./Plugins/confessions/Plugi
 const { default: pluginBumpReminders } = await import('./Plugins/bumpReminders/Plugin.js');
 const { default: pluginGiveaways } = await import('./Plugins/giveaways/Plugin.js');
 const { default: pluginVerification } = await import('./Plugins/verification/Plugin.js');
+const { default: pluginRP } = await import('./Plugins/rp/Plugin.js');
 const { default: pluginHelp } = await import('./Plugins/help/Plugin.js');
 
 console.log('+++++++++++++++++ Welcome to Ayako +++++++++++++++++');
@@ -83,6 +84,7 @@ client.registerPlugin(pluginConfessions);
 client.registerPlugin(pluginBumpReminders);
 client.registerPlugin(pluginGiveaways);
 client.registerPlugin(pluginVerification);
+client.registerPlugin(pluginRP);
 client.registerPlugin(pluginHelp);
 
 client.plugins.find((p) => p.name === 'Filter Scraper')?.disable();
@@ -94,6 +96,10 @@ logger.log('[Startup] Application emojis synced');
 logger.log('[Startup] Syncing custom bot commands');
 await syncCustomBotCommands.call(client);
 logger.log('[Startup] Custom bot commands synced');
+
+client.plugins.forEach((plugin) => {
+ plugin.onReady?.().catch((error: Error) => plugin.nonFatalError(error, 'onReady'));
+});
 
 process.on('SIGINT', () => {
  logger.log('[Shutdown] Received SIGINT signal');

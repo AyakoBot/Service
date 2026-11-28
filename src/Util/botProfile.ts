@@ -115,4 +115,9 @@ export const createPresenceEmojiTransform = (
   return { value: `<${emoji.animated ? 'a' : ''}:${name}:${emoji.id}>` };
  };
 
+export const customBotOnly = (reason: string) => (row: { botToken: string | null }) => ({
+ ok: Boolean(row.botToken),
+ reason,
+});
+
 export type { RowGuardContext };

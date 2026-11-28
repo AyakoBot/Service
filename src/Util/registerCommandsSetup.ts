@@ -26,6 +26,7 @@ export default async function registerCommandsSetup(tag: string) {
  const { default: pluginBumpReminders } = await import('../Plugins/bumpReminders/Plugin.js');
  const { default: pluginGiveaways } = await import('../Plugins/giveaways/Plugin.js');
  const { default: pluginVerification } = await import('../Plugins/verification/Plugin.js');
+ const { default: pluginRP } = await import('../Plugins/rp/Plugin.js');
  const { default: pluginWelcome } = await import('../Plugins/welcome/Plugin.js');
  const { default: pluginHelp } = await import('../Plugins/help/Plugin.js');
  const { default: buildCommandBody } = await import('./buildCommandBody.js');
@@ -47,6 +48,7 @@ export default async function registerCommandsSetup(tag: string) {
  client.registerPlugin(pluginBumpReminders);
  client.registerPlugin(pluginGiveaways);
  client.registerPlugin(pluginVerification);
+ client.registerPlugin(pluginRP);
  client.registerPlugin(pluginWelcome);
  client.registerPlugin(pluginHelp);
 

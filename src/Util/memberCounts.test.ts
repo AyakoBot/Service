@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { RequestHandlerError } from '@ayako/api';
+
 import type Client from '../Classes/Client.js';
 
 import { countBots, memberCountVars, usesPlaceholder } from './memberCounts.js';
@@ -11,7 +13,10 @@ const users: Record<string, { bot?: boolean }> = {
  botA: { bot: true },
  botB: { bot: true },
  botC: { bot: true },
+ botLeft: { bot: true },
 };
+
+const departed = new Set(['botLeft']);
 
 const client = {
  cache: {
@@ -20,6 +25,8 @@ const client = {
    redis: {
     hkeys: async () => [...Object.keys(users), 'expired'].map((id) => `cache:members:g:${id}`),
    },
+   get: async (_guildId: string, id: string) =>
+    users[id] && !departed.has(id) ? { user_id: id } : null,
   },
   users: { get: async (id: string) => users[id] ?? null },
  },
@@ -27,38 +34,73 @@ const client = {
 
 const emptyCache = {
  cache: {
-  members: { keystore: () => '', redis: { hkeys: async () => [] } },
+  members: { keystore: () => '', redis: { hkeys: async () => [] }, get: async () => null },
   users: { get: async () => null },
  },
 } as unknown as Client;
 
-const source = (total: number | undefined, cache = client) => {
+const unreadable = new RequestHandlerError({ guildId: 'g' }, 'missing Manage Server');
+
+const botIntegration = { type: 'discord', scopes: ['applications.commands', 'bot'] };
+
+const source = (total: number | undefined, cache = client, integrations: unknown = unreadable) => {
  const calls: string[] = [];
  const host = {
   client: cache,
   name: 'test',
   getAPI: async () => {
    calls.push('getAPI');
-   return { guilds: { get: async () => ({ approximate_member_count: total }) } };
+   return {
+    guilds: {
+     get: async () => ({ approximate_member_count: total }),
+     getIntegrations: async () => {
+      calls.push('getIntegrations');
+      return integrations;
+     },
+    },
+   };
   },
  } as unknown as ThisParameterType<typeof memberCountVars>;
  return { host, calls };
 };
 
-test('countBots counts cached bot users and skips members without a cached user', async () => {
+test('countBots counts present bot members and skips departed bots and uncached users', async () => {
  assert.equal(await countBots.call(client, 'g'), 3);
 });
 
-test('memberCountVars splits the member count into humans and bots', async () => {
+test('memberCountVars counts bots from the bot-scoped integrations', async () => {
+ const integrations = [
+  botIntegration,
+  { type: 'discord', scopes: ['applications.commands'] },
+  { type: 'discord', scopes: ['webhook.incoming'] },
+  { type: 'twitch' },
+ ];
+ const { host } = source(8, client, integrations);
+ const vars = await memberCountVars.call(host, 'g', { content: '{{humancount}} / {{botcount}}' });
+ assert.deepEqual(vars, { membercount: '8', humancount: '7', botcount: '1' });
+});
+
+test('memberCountVars falls back to the member cache when integrations cannot be read', async () => {
  const { host } = source(8);
  const vars = await memberCountVars.call(host, 'g', { content: '{{humancount}} / {{botcount}}' });
  assert.deepEqual(vars, { membercount: '8', humancount: '5', botcount: '3' });
 });
 
+test('memberCountVars falls back to the member cache when the integration list is full', async () => {
+ const { host } = source(
+  80,
+  client,
+  Array.from({ length: 50 }, () => botIntegration),
+ );
+ const vars = await memberCountVars.call(host, 'g', { content: '{{botcount}}' });
+ assert.deepEqual(vars, { membercount: '80', humancount: '77', botcount: '3' });
+});
+
 test('memberCountVars skips the bot scan when only membercount is used', async () => {
- const { host } = source(8);
+ const { host, calls } = source(8, client, [botIntegration]);
  const vars = await memberCountVars.call(host, 'g', { content: '{{membercount}}' });
  assert.deepEqual(vars, { membercount: '8', humancount: '', botcount: '' });
+ assert.deepEqual(calls, ['getAPI']);
 });
 
 test('memberCountVars does nothing when no count placeholder is used', async () => {

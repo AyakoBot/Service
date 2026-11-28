@@ -22,7 +22,7 @@ import constants from '../Classes/Constants.js';
 import { splitBesideThumbnail } from './splitBesideThumbnail.js';
 
 interface ContextBase {
- authorName: string;
+ authorName?: string;
  rawAuthor?: boolean;
  forwardedFromLabel?: string;
  forwardUnavailableLabel?: string;
@@ -56,8 +56,11 @@ const attachmentLines = (
  label: string | undefined,
 ) => attachments.map((a) => `-# ${label ? `${label}: ` : ''}[${a.filename}](${a.url})`).join('\n');
 
-const thumbnailHeader = (contextButton: ContextButton) =>
- contextButton.rawAuthor ? contextButton.authorName : `**${contextButton.authorName}**`;
+const thumbnailHeader = ({ authorName = '', rawAuthor }: ContextButton) =>
+ rawAuthor ? authorName : `**${authorName}**`;
+
+export const snapshotOf = <T>(msg: { message_snapshots?: { message: T }[] | null }) =>
+ msg.message_snapshots?.[0]?.message ?? null;
 
 export const cloneMessageIntoContainer = function (
  this: ContainerBuilder,
@@ -119,7 +122,7 @@ export const cloneMessageIntoContainer = function (
 
  const isForward = msg.message_reference?.type === MessageReferenceType.Forward;
  if (isForward) {
-  const snapshot = msg.message_snapshots?.[0];
+  const snapshot = snapshotOf(msg);
   const fromLabel = contextButton?.forwardedFromLabel;
   if (fromLabel) {
    this.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${fromLabel}`));
