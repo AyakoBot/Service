@@ -9,7 +9,6 @@ import {
  TextDisplayBuilder,
  TextInputBuilder,
 } from '@discordjs/builders';
-import { CaptchaGenerator } from 'captcha-canvas';
 import {
  ApplicationCommandOptionType,
  ButtonStyle,
@@ -28,8 +27,9 @@ import { findModalValue } from '../../../Util/findModalValue.js';
 import interpolate from '../../../Util/interpolate.js';
 import { memberCountVars } from '../../../Util/memberCounts.js';
 import { serverVars } from '../../../Util/placeholderVars.js';
-import { resolveSavedContent } from '../../../Util/savedRef.js';
+import { designRefs, resolveSavedContent } from '../../../Util/savedRef.js';
 import type VerificationPlugin from '../Plugin.js';
+import { panelDesignColumns } from '../Plugin.js';
 import hasVerifyButton from '../Util/hasVerifyButton.js';
 
 import { origin, VerificationOption, VerificationRoute } from './Routes.js';
@@ -43,6 +43,18 @@ const captchaFileName = 'captcha.png';
 
 const captchaKey = (guildId: string, userId: string, captchaId: string) =>
  `verification:captcha:${guildId}:${userId}:${captchaId}`;
+
+export enum PanelOutcome {
+ Posted = 'posted',
+ NoChannel = 'noChannel',
+ Failed = 'failed',
+}
+
+const panelNotes: Record<PanelOutcome, (t: Translator) => string> = {
+ [PanelOutcome.Posted]: (t) => t.panelPosted(),
+ [PanelOutcome.NoChannel]: (t) => t.errors.noChannel(),
+ [PanelOutcome.Failed]: (t) => t.errors.panelFailed(),
+};
 
 export default class Verification {
  plugin: VerificationPlugin;
@@ -88,6 +100,7 @@ export default class Verification {
 
   this.logStart(cmd.member.user.id, t);
 
+  const { CaptchaGenerator } = await import('captcha-canvas');
   const captcha = new CaptchaGenerator({ height: 200, width: 600 });
   captcha.setCaptcha({ characters: captchaLength, size: 50 });
   captcha.setTrace({ size: 2, opacity: 3 });
@@ -243,22 +256,19 @@ export default class Verification {
   return !pendingRole || !roles.includes(pendingRole);
  }
 
- async postPanel(cmd: APIMessageComponentInteraction) {
-  const t = await this.plugin.t(this.guildId);
-  if (!this.settings.channel) {
-   ephemeralNote.call(this.plugin, cmd, t.errors.noChannel());
-   return;
-  }
+ async publishPanel(): Promise<{ outcome: PanelOutcome; messageId: string | null }> {
+  const { channel } = this.settings;
+  if (!channel) return { outcome: PanelOutcome.NoChannel, messageId: null };
 
-  const api = await this.plugin.getAPI(this.guildId);
+  const t = await this.plugin.t(this.guildId);
+  const api = await this.api();
   const message = await api.channels.createMessage(
-   this.settings.channel,
+   channel,
    (await this.panelPayload(t)).getAPIPayload(),
    { origin, reason: 'Verification panel' },
   );
   if (message instanceof RequestHandlerError) {
-   ephemeralNote.call(this.plugin, cmd, t.errors.panelFailed());
-   return;
+   return { outcome: PanelOutcome.Failed, messageId: null };
   }
 
   await this.client.db.client.verificationSetting.update({
@@ -266,15 +276,22 @@ export default class Verification {
    data: { panelMessage: message.id },
   });
 
-  ephemeralNote.call(this.plugin, cmd, t.panelPosted());
+  return { outcome: PanelOutcome.Posted, messageId: message.id };
+ }
+
+ async postPanel(cmd: APIMessageComponentInteraction) {
+  const t = await this.plugin.t(this.guildId);
+  const { outcome } = await this.publishPanel();
+  ephemeralNote.call(this.plugin, cmd, panelNotes[outcome](t));
  }
 
  private async panelPayload(t: Translator) {
   const payload = new MessagePayload(this.client, { origin, reason: 'Verification panel' });
-  const saved = await resolveSavedContent(this.client, this.guildId, {
-   embed: this.settings.panelEmbed,
-   components: this.settings.panelComponents,
-  });
+  const saved = await resolveSavedContent.call(
+   this.client,
+   this.guildId,
+   designRefs(this.settings, panelDesignColumns),
+  );
 
   if (saved?.components) {
    const components = interpolate(saved.components, await this.panelVars(saved.components));

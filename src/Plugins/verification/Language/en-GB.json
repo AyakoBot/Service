@@ -68,14 +68,14 @@
    "kick": "Kick members that stay unverified for too long. Needs a Pending Role",
    "kickAfter": "How long a member may stay unverified",
    "panelDesign": "A design saved in the embed builder or component builder. A Verify button is added unless the design already has one. Placeholders: {{list}}",
-   "botToken": "Run verification as your own bot instead of mine. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
+   "botToken": "Run verification as your own bot. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
    "presenceType": "What the bot appears to be doing.",
    "presenceText": "The text shown after the activity type.",
    "presenceEmoji": "Emoji shown beside a Custom status.",
    "profileNick": "The nickname the bot uses in this server.",
    "profileAvatar": "Server-specific avatar. Paste a Discord image link.",
    "profileBanner": "Server-specific banner. Paste a Discord image link.",
-   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box always looks empty even once set."
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box stays empty after you set it."
   },
   "postPanel": "Post Panel",
   "postPanelDescription": "Post a new verification panel in the start channel",
@@ -104,5 +104,9 @@
   "notEnabled": "Verification is not enabled in this server.",
   "noChannel": "Set a start channel first.",
   "panelFailed": "I couldn't post the panel. Check that I can view and send messages in the start channel."
+ },
+ "dashboard": {
+  "postPanelTitle": "Post verification panel",
+  "postsNewPanel": "A new verification panel is posted in that channel."
  }
 }

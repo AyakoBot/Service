@@ -13,12 +13,18 @@ import { EmoteName } from '../../Classes/EmoteName.js';
 import { customBotOnly } from '../../Util/botProfile.js';
 import type { ButtonAction } from '../../Util/buttonActions.js';
 import {
+ assertDashboardAccess,
+ resolveChannel,
+ type ActionCard,
+ type ActionResult,
+} from '../../Util/dashboardAccess.js';
+import {
  countPlaceholders,
  renderPlaceholderList,
  withServerPlaceholders,
 } from '../../Util/messagePlaceholders.js';
 import { PluginBotKey } from '../../Util/pluginBotKey.js';
-import { savedDesignField } from '../../Util/savedRef.js';
+import { savedDesignField, type SavedDesignColumns } from '../../Util/savedRef.js';
 import type { TranslatorType } from '../../Util/translator.js';
 import { EditorType } from '../settings/Plugin.js';
 import {
@@ -26,9 +32,11 @@ import {
  FieldArity,
  type SettingsSchemaDef,
 } from '../settings/SettingsSchema.js';
+import { BridgeError } from '../settings/Util/bridgeGuard.js';
 
 import BypassCommand from './Classes/BypassCommand.js';
 import { VerificationRoute } from './Classes/Routes.js';
+import Verification, { PanelOutcome } from './Classes/Verification.js';
 import VerificationKicks from './Classes/VerificationKicks.js';
 import guildMemberAdd from './Events/GuildMemberAdd/index.js';
 import interactionCreate from './Events/InteractionCreate/index.js';
@@ -66,6 +74,11 @@ export enum VerificationGroups {
 }
 
 const verificationPlaceholders = withServerPlaceholders(...countPlaceholders);
+
+export const panelDesignColumns: SavedDesignColumns = {
+ embed: 'panelEmbed',
+ components: 'panelComponents',
+};
 
 export default class VerificationPlugin extends Plugin<Events, VerificationLanguage> {
  name = 'Verification';
@@ -162,11 +175,49 @@ export default class VerificationPlugin extends Plugin<Events, VerificationLangu
   this.client.cache.on('scheduleExpired', (key: unknown) =>
    this.kicks.onScheduleExpired(String(key)),
   );
-  this.kicks.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
  }
+
+ start = () => {
+  this.kicks.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
+  import('captcha-canvas').catch((e: Error) => this.nonFatalError(e, 'captchaPreload'));
+ };
 
  onGuildRemoved = async (guildId: string) => {
   await this.client.db.client.verificationSetting.deleteMany({ where: { guild: guildId } });
+ };
+
+ checkPostPanel = async (guildId: string, userId: string): Promise<ActionCard> =>
+  (await this.preparePanelPost(guildId, userId)).card;
+
+ runPostPanel = async (guildId: string, userId: string): Promise<ActionResult> => {
+  const { t, verification } = await this.preparePanelPost(guildId, userId);
+  const { outcome } = await verification.publishPanel();
+  if (outcome !== PanelOutcome.Posted) {
+   throw new BridgeError(502, 'Could not post', undefined, t.errors.panelFailed());
+  }
+
+  return { result: { posted: true }, summary: t.panelPosted() };
+ };
+
+ private preparePanelPost = async (guildId: string, userId: string) => {
+  await assertDashboardAccess.call(this, guildId, userId);
+
+  const t = await this.t(guildId);
+  const verification = await Verification.fetch(this, guildId, false);
+  const channel = verification?.settings.channel;
+  if (!verification || !channel) {
+   throw new BridgeError(409, 'No channel', undefined, t.errors.noChannel());
+  }
+  await resolveChannel.call(this, guildId, channel);
+
+  const card: ActionCard = {
+   title: t.dashboard.postPanelTitle(),
+   rows: [{ label: t.base.t.Channel(), value: channel }],
+   consequences: [t.dashboard.postsNewPanel()],
+   channels: [channel],
+  };
+
+  return { t, verification, card };
  };
 
  getCommands = () => ({
@@ -231,11 +282,7 @@ export default class VerificationPlugin extends Plugin<Events, VerificationLangu
         list: renderPlaceholderList(verificationPlaceholders),
        }),
       arity: FieldArity.Single,
-      ...savedDesignField(
-       'verificationSetting',
-       { embed: 'panelEmbed', components: 'panelComponents' },
-       2,
-      ),
+      ...savedDesignField('verificationSetting', panelDesignColumns, 2),
      },
     ],
     actions: [

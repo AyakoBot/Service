@@ -23,6 +23,10 @@ model VerificationSetting {
  panelMessage    String? @db.VarChar
  panelEmbed      String? @db.VarChar
  panelComponents String? @db.VarChar
+ panelEmbedId          Decimal?          @db.Decimal
+ panelEmbedDesign      CustomEmbed?      @relation("VerificationSettingPanelEmbed", fields: [panelEmbedId], references: [id], onDelete: Restrict)
+ panelComponentsId     Decimal?          @db.Decimal
+ panelComponentsDesign CustomComponents? @relation("VerificationSettingPanelComponents", fields: [panelComponentsId], references: [id], onDelete: Restrict)
  botToken        String?               @db.VarChar
  presenceType    PresenceActivityType?
  presenceText    String?               @db.VarChar
