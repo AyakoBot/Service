@@ -1,30 +1,59 @@
 {
  "panel": {
+  "crumb": "Help",
   "title": "{{bot}} Help",
-  "pick": "Pick a Command",
-  "scope": "Switch between Commands and Settings",
-  "intro": "Everything this Bot can do is listed below. Use {{search}} to look one up by name.",
   "botMissing": "I could not read my own Command list just now, so this is the last set I knew about.",
   "notFound": "No Command matches {{query}}. The closest I have is {{closest}}.",
   "expired": "This Panel has expired. Run {{help}} again to reopen it.",
   "empty": "Nothing to show here yet.",
-  "contextMenu": "{{name}} is a Right-Click Command. Right-click a Message or a User and look under **Apps**.",
-  "post": "Post this Panel"
+  "summary": "Pick a topic. {{counts}}.",
+  "command": "1 command",
+  "commands": "{{count}} commands",
+  "setting": "1 setting",
+  "settings": "{{count}} settings",
+  "rightClick": "{{count}} right-click",
+  "shortcut": "Shortcut: {{help}} `{{option}}:<name>`",
+  "pickTopic": "Pick a topic",
+  "nothing": "Nothing called {{query}}.",
+  "closest": "Closest: {{closest}}.",
+  "searchLabel": "Command name"
  },
- "scope": {
-  "settings": "Settings",
-  "commandsDescription": "Things this Bot can do for you",
-  "settingsDescription": "Things this Bot can be configured to do",
-  "context": "Right-Click Commands",
-  "standalone": "Options",
-  "tree": "All forms of this Command",
-  "optionsFor": "Options for {{command}}"
+ "topic": {
+  "option": "1 option",
+  "options": "{{count}} options",
+  "noOptions": "No options",
+  "subcommand": "1 subcommand",
+  "subcommands": "{{count}} subcommands",
+  "inGroup": "in 1 group",
+  "inGroups": "in {{count}} groups",
+  "rpActions": "RP actions",
+  "actions": "{{count}} actions",
+  "rightClick": "Right-click",
+  "onMessage": "right-click a message, then Apps",
+  "onUser": "right-click a user, then Apps"
+ },
+ "topics": {
+  "moderation": "Moderation",
+  "info": "Info",
+  "roles": "Roles",
+  "leveling": "Leveling",
+  "economy": "Economy",
+  "fun": "Fun",
+  "channels": "Channels",
+  "utility": "Utility",
+  "vote": "Vote",
+  "other": "Other"
+ },
+ "command": {
+  "pickGroup": "Pick a group for usage.",
+  "groupSelect": "Pick a group"
+ },
+ "group": {
+  "optional": "[option] is optional",
+  "pickLeaf": "Show usage for a subcommand"
  },
  "settings": {
-  "title": "Settings",
-  "intro": "These are configured with {{settings}} followed by the Category and Name shown here.",
-  "category": "Category",
-  "elsewhere": "This Bot has no Settings of its own. Run this Command on the main Bot to configure it."
+  "pickArea": "Pick a settings area"
  },
  "options": {
   "required": "required",
@@ -35,7 +64,6 @@
  "fleet": {
   "title": "The Ayako Fleet",
   "intro": "Ayako is split across several Bots so each one only asks for the Permissions it needs. You are talking to **{{bot}}**.",
-  "invite": "Add {{bot}}",
   "website": "Open ayakobot.com",
   "hint": "Run {{help}} on any of them to see what it can do."
  },
@@ -85,10 +113,7 @@
    "blurb": "A ping when your Server can be bumped again"
   }
  },
- "errors": {
-  "guildOnly": "This needs to be run in a Server."
- },
  "navigator": {
-  "unavailable": "You can only post this Panel if you have the `Manage Server` Permission."
+  "unavailable": "You need the `Manage Server` Permission to share this Panel."
  }
 }

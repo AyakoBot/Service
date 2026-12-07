@@ -7,21 +7,12 @@ import {
  type APIApplicationCommandAutocompleteInteraction,
 } from 'discord-api-types/v10';
 
-import type Client from '../../../Classes/Client.js';
-import HelpPlugin from '../Plugin.js';
 import { autocomplete } from '../Events/InteractionCreate/command.js';
-
-const baseAppId = '650691698409734151';
-
-const client = {
- plugins: [],
- getBaseAPI: () => ({ botId: baseAppId }),
- getLocale: async () => 'en-GB',
-} as unknown as Client;
+import { baseAppId, stubPlugin } from './helpFixture.js';
 
 const calls: unknown[][] = [];
 
-const plugin = new HelpPlugin(client);
+const { plugin } = stubPlugin();
 
 plugin.getInteractionAPI = async () =>
  ({

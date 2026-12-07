@@ -17,11 +17,6 @@ export enum HelpSource {
  MessageContext = 'message-context',
 }
 
-export enum HelpScope {
- Commands = 'commands',
- Settings = 'settings',
-}
-
 export enum HelpOptionKind {
  Attachment = 'Attachment',
  Boolean = 'Boolean',
@@ -86,7 +81,7 @@ const choicesOf = (option: APIApplicationCommandBasicOption): string[] | null =>
   .choices;
  if (!choices?.length) return null;
 
- return choices.map((choice) => String(choice.value));
+ return choices.map((choice) => choice.name);
 };
 
 const toOptionView = (option: APIApplicationCommandBasicOption): HelpOptionView => ({

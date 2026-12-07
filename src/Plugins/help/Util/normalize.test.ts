@@ -199,7 +199,7 @@ test('an option view carries its kind, its required default and its choices', ()
 
  assert.deepEqual(
   options.map((option) => option.choices),
-  [['0', '10', '25'], null, null],
+  [['None', 'Ten', 'Twenty Five'], null, null],
  );
  assert.deepEqual(
   options.map((option) => option.required),

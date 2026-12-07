@@ -100,11 +100,20 @@ test('a colliding name resolves to the slash entry', () => {
 });
 
 test('a typo resolves fuzzily and reports the closest name', () => {
- const result = resolveCommand(surface, 'bann');
+ const result = resolveCommand(surface, 'pingg');
 
  assert.equal(result.kind, MatchKind.Fuzzy);
- assert.ok(result.closest);
- assert.equal(result.target?.fullName, 'mod ban');
+ assert.equal(result.closest[0], 'ping');
+ assert.equal(result.target?.fullName, 'ping');
+});
+
+test('a weak match yields no target and lists the three closest names', () => {
+ const result = resolveCommand(surface, 'bann');
+
+ assert.equal(result.kind, MatchKind.None);
+ assert.equal(result.target, null);
+ assert.equal(result.closest.length, 3);
+ assert.ok(result.closest.includes('mod ban'));
 });
 
 test('an unknown query yields no target and never crashes', () => {
@@ -119,4 +128,24 @@ test('an empty query is a plain miss', () => {
 
  assert.equal(result.kind, MatchKind.None);
  assert.equal(result.target, null);
+});
+
+test('a query matches case-insensitively and without a leading slash', () => {
+ const upper = resolveCommand(surface, 'Mod');
+
+ assert.equal(upper.kind, MatchKind.Exact);
+ assert.equal(upper.target?.fullName, 'mod');
+
+ const slashed = resolveCommand(surface, '  /mod   Ban ');
+
+ assert.equal(slashed.kind, MatchKind.Exact);
+ assert.equal(slashed.target?.fullName, 'mod ban');
+ assert.deepEqual(slashed.target?.leaves, ['mod ban']);
+});
+
+test('a parent command is a fuzzy candidate', () => {
+ const result = resolveCommand(surface, 'role');
+
+ assert.equal(result.kind, MatchKind.Fuzzy);
+ assert.equal(result.target?.fullName, 'roles');
 });

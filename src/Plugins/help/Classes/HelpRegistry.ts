@@ -10,6 +10,7 @@ import { ApplicationCommandOptionType, ApplicationCommandType } from 'discord-ap
 
 import type Client from '../../../Classes/Client.js';
 import { settingsCommandName } from '../../../Util/buildCommandBody.js';
+import type { Sentinel } from '../../../Util/sentinel.js';
 import { botNameOf } from '../Util/botName.js';
 import localSurface from '../Util/localSurface.js';
 import { normalizeCommands } from '../Util/normalize.js';
@@ -53,6 +54,24 @@ interface CacheEntry {
  readAt: number;
 }
 
+const sourceOf = (result: APIApplicationCommand[] | Sentinel): CommandSource =>
+ result instanceof RequestHandlerError
+  ? { commands: [], degraded: true }
+  : { commands: result, degraded: false };
+
+const noGuild: CommandSource = { commands: [], degraded: false };
+
+const commandKey = (command: APIApplicationCommand): string => `${command.type}:${command.name}`;
+
+const mergeCommands = (
+ guild: APIApplicationCommand[],
+ global: APIApplicationCommand[],
+): APIApplicationCommand[] => {
+ const taken = new Set(guild.map(commandKey));
+
+ return [...guild, ...global.filter((command) => !taken.has(commandKey(command)))];
+};
+
 const cacheTtlMs = 30 * 60 * 1000;
 
 const cacheKey = (botId: string, guildId: string): string => `${botId}:${guildId}`;
@@ -75,12 +94,15 @@ export default class HelpRegistry {
 
   if (cached && Date.now() - cached.readAt < cacheTtlMs) return cached.data;
 
-  const source = await this.readSource(api, cmd.guild_id ?? undefined);
+  const [source, botName] = await Promise.all([
+   this.readSource(api, cmd.guild_id ?? undefined),
+   botNameOf.call(api),
+  ]);
   const data: HelpPanelData = {
    surface: normalizeCommands(source.commands),
    settings: settingsEntries(source.commands),
    botId: api.botId,
-   botName: await botNameOf.call(api),
+   botName,
    degraded: source.degraded,
   };
 
@@ -90,11 +112,14 @@ export default class HelpRegistry {
  };
 
  private readSource = async (api: API, guildId?: string): Promise<CommandSource> => {
-  const guild = guildId ? await this.readGuild(api, guildId) : null;
-  if (guild?.commands.length) return guild;
+  const [guild, global] = await Promise.all([
+   guildId ? this.readGuild(api, guildId) : noGuild,
+   this.readGlobal(api),
+  ]);
+  const commands = mergeCommands(guild.commands, global.commands);
+  const degraded = guild.degraded || global.degraded;
 
-  const global = await this.readGlobal(api);
-  if (global.commands.length || !global.degraded) return global;
+  if (commands.length || !degraded) return { commands, degraded };
 
   this.plugin.nonFatalError(
    new Error(`Could not read the command list for application ${api.botId}`),
@@ -104,13 +129,13 @@ export default class HelpRegistry {
   return { commands: this.fallbackCommands(api.botId), degraded: true };
  };
 
- private readGuild = async (api: API, guildId: string): Promise<CommandSource | null> => {
+ private readGuild = async (api: API, guildId: string): Promise<CommandSource> => {
   const result = await api.applicationCommands.getGuildCommands(guildId, undefined, {
    origin: this.plugin.name,
    reason: 'Help command list lookup',
   });
 
-  return result instanceof RequestHandlerError ? null : { commands: result, degraded: false };
+  return sourceOf(result);
  };
 
  private readGlobal = async (api: API): Promise<CommandSource> => {
@@ -119,9 +144,7 @@ export default class HelpRegistry {
    reason: 'Help command list lookup',
   });
 
-  return result instanceof RequestHandlerError
-   ? { commands: [], degraded: true }
-   : { commands: result, degraded: false };
+  return sourceOf(result);
  };
 
  private fallbackCommands = (botId: string): APIApplicationCommand[] => {

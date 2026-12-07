@@ -7,7 +7,7 @@ export type {
  HelpSource,
  HelpSurface,
 } from '../Util/normalize.js';
-export { HelpOptionKind, HelpScope, normalizeCommands } from '../Util/normalize.js';
+export { HelpOptionKind, normalizeCommands } from '../Util/normalize.js';
 
 export interface HelpSettingsEntry {
  category: string;

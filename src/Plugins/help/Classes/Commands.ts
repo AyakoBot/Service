@@ -5,7 +5,6 @@ export enum HelpCommand {
 
 export enum HelpOption {
  Command = 'command',
- All = 'all',
 }
 
 export enum FleetBot {

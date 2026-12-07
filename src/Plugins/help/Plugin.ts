@@ -1,8 +1,4 @@
-import {
- SlashCommandBooleanOption,
- SlashCommandBuilder,
- SlashCommandStringOption,
-} from '@discordjs/builders';
+import { SlashCommandBuilder, SlashCommandStringOption } from '@discordjs/builders';
 import {
  ApplicationIntegrationType,
  GatewayDispatchEvents,
@@ -18,6 +14,7 @@ import type { ExtractPayload } from '../../Types/gateway.js';
 import { HelpCommand, HelpOption } from './Classes/Commands.js';
 import HelpRegistry from './Classes/HelpRegistry.js';
 import HelpSession from './Classes/HelpSession.js';
+import { queryLimit } from './Classes/Routes.js';
 import InteractionCreate from './Events/InteractionCreate/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
 
@@ -29,12 +26,7 @@ const commandOption = () =>
   .setName(HelpOption.Command)
   .setDescription('A Command to explain (leave empty for the full overview)')
   .setAutocomplete(true)
-  .setRequired(false);
-
-const allOption = () =>
- new SlashCommandBooleanOption()
-  .setName(HelpOption.All)
-  .setDescription('List every Command instead of showing the overview')
+  .setMaxLength(queryLimit)
   .setRequired(false);
 
 export default class HelpPlugin extends Plugin<Events, HelpLanguage> {
@@ -86,8 +78,7 @@ export default class HelpPlugin extends Plugin<Events, HelpLanguage> {
      ApplicationIntegrationType.GuildInstall,
      ApplicationIntegrationType.UserInstall,
     ])
-    .addStringOption(commandOption())
-    .addBooleanOption(allOption()),
+    .addStringOption(commandOption()),
    new SlashCommandBuilder()
     .setName(HelpCommand.Plugins)
     .setDescription('See the other Ayako Bots and what each of them does')

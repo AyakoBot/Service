@@ -20,6 +20,7 @@ const tokenFor = (id: string): string => `Bot ${Buffer.from(id).toString('base64
 const stubClient = (plugins: unknown[]): Client =>
  ({
   plugins,
+  cache: { on: () => undefined, scheduleDb: undefined },
   getBaseAPI: () => ({ botId: baseAppId }),
  }) as unknown as Client;
 

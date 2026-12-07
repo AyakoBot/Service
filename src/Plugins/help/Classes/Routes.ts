@@ -1,7 +1,29 @@
 export enum HelpRoute {
- Select = 'help/select',
+ Topic = 'help/topic',
+ Open = 'help/open',
+ Group = 'help/group',
+ Leaf = 'help/leaf',
+ Area = 'help/area',
  Home = 'help/home',
- Scope = 'help/scope',
+ Back = 'help/back',
  Page = 'help/page',
- Post = 'help/post',
+ Settings = 'help/settings',
+ Commands = 'help/commands',
+ Search = 'help/search',
+ Find = 'help/find',
+ Share = 'help/share',
 }
+
+export enum HelpField {
+ Query = 'query',
+}
+
+export enum LegacyRoute {
+ List = 'help/list',
+ Select = 'help/select',
+ ViewCommand = 'help/viewCommand',
+}
+
+export const routeSpace = 'help/';
+
+export const queryLimit = 100;

@@ -1,8 +1,8 @@
 import type { APIInteraction } from 'discord-api-types/v10';
 
 import { commandMentions } from '../../../Util/commandMention.js';
-import { HelpScope } from '../Classes/HelpTypes.js';
-import { resolveCommand } from './match.js';
+import { blankSession, type SessionEntry } from '../Classes/HelpSession.js';
+import { buildCatalog } from './catalog.js';
 import type { ViewContext } from './render.js';
 import type HelpPlugin from '../Plugin.js';
 
@@ -12,23 +12,27 @@ export const contextFor = async function (
  this: HelpPlugin,
  cmd: APIInteraction,
  sessionId: string,
- scope: HelpScope,
- path: string | null,
- page: number,
+ session: SessionEntry,
 ): Promise<ViewContext> {
- const data = await this.help.read(cmd);
- const t = await this.t(cmd.guild_id ?? null);
  const api = await this.getInteractionAPI(cmd);
- const emotes = this.client.emojis.for(api);
- const mention = await commandMentions.call(api).catch(() => emptyMention);
- const target = path ? resolveCommand(data.surface, path).target : null;
+ const [data, t, mention] = await Promise.all([
+  this.help.read(cmd),
+  this.t(cmd.guild_id ?? null),
+  commandMentions.call(api).catch(() => emptyMention),
+ ]);
 
- return { data, emotes, mention, page, plugin: this, scope, sessionId, t, target };
+ return {
+  data,
+  catalog: buildCatalog(data),
+  emotes: this.client.emojis.for(api),
+  mention,
+  plugin: this,
+  session,
+  sessionId,
+  t,
+ };
 };
 
-export const fleetContext = async function (
- this: HelpPlugin,
- cmd: APIInteraction,
-): Promise<ViewContext> {
- return contextFor.call(this, cmd, '', HelpScope.Commands, null, 1);
+export const fleetContext = function (this: HelpPlugin, cmd: APIInteraction): Promise<ViewContext> {
+ return contextFor.call(this, cmd, '', blankSession);
 };
