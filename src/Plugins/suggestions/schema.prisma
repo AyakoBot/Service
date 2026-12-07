@@ -1,0 +1,80 @@
+//#region IGNORE
+
+generator client {
+ provider = "prisma-client-js"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+enum PresenceActivityType {
+ Playing
+ Listening
+ Watching
+ Competing
+ Custom
+}
+
+//#endregion
+
+enum SuggestionStatus {
+ Open
+ Accepted
+ Rejected
+}
+
+model SuggestionSetting {
+ id                  String                @id @db.VarChar
+ guild               String                @db.VarChar
+ active              Boolean               @default(false)
+ channel             String?               @db.VarChar
+ approverRoles       String[]              @db.VarChar
+ anonVote            Boolean               @default(false)
+ anonSuggestion      Boolean               @default(false)
+ dmAuthor            Boolean               @default(false)
+ pingRoles           String[]              @db.VarChar
+ pingUsers           String[]              @db.VarChar
+ deleteApproved      Boolean               @default(false)
+ deleteApprovedAfter Decimal               @default(86400) @db.Decimal
+ deleteDenied        Boolean               @default(false)
+ deleteDeniedAfter   Decimal               @default(86400) @db.Decimal
+ noVoteRoles         String[]              @db.VarChar
+ noVoteUsers         String[]              @db.VarChar
+ noSendRoles         String[]              @db.VarChar
+ noSendUsers         String[]              @db.VarChar
+ // Name of a CustomEmbed or CustomComponents row used as the design
+ embed               String?               @db.VarChar
+ components          String?               @db.VarChar
+ embedId          Decimal?          @db.Decimal
+ embedDesign      CustomEmbed?      @relation("SuggestionSettingEmbed", fields: [embedId], references: [id], onDelete: Restrict)
+ componentsId     Decimal?          @db.Decimal
+ componentsDesign CustomComponents? @relation("SuggestionSettingComponents", fields: [componentsId], references: [id], onDelete: Restrict)
+ botToken            String?               @db.VarChar
+ presenceType        PresenceActivityType?
+ presenceText        String?               @db.VarChar
+ presenceEmoji       String?               @db.VarChar
+
+ @@index([guild])
+}
+
+model Suggestion {
+ guild     String           @db.VarChar
+ message   String           @id @db.VarChar
+ channel   String           @db.VarChar
+ author    String           @db.VarChar
+ // Display name of a v2 suggestion whose author id was lost; author is empty then
+ authorName String?        @db.VarChar
+ upvoted   String[]         @db.VarChar
+ downvoted String[]         @db.VarChar
+ content   String           @default("") @db.VarChar
+ media     String[]         @db.VarChar
+ anon      Boolean          @default(false)
+ status    SuggestionStatus @default(Open)
+ reason    String?          @db.VarChar
+ tldr      String?          @db.VarChar
+ // Content and embeds, or Components V2 components; frozen when posted, so the Components V2 flag can never change on edit
+ design    Json?
+
+ @@index([guild])
+}

@@ -1,0 +1,133 @@
+{
+ "suggestion": {
+  "title": "Suggestion",
+  "by": "By {{user}}",
+  "view": "View Votes",
+  "upvotes": "Upvotes",
+  "downvotes": "Downvotes",
+  "accept": "Accept",
+  "reject": "Reject",
+  "accepted": "Suggestion Accepted",
+  "rejected": "Suggestion Rejected",
+  "tldr": "TL;DR",
+  "sent": "Your suggestion has been sent.",
+  "banned": "{{user}} can no longer send suggestions.",
+  "reason": "Suggestion by {{user}}",
+  "dashboard": "**{{plugin}}**: {{content}}",
+  "anonymous": "Anonymous",
+  "open": "Open"
+ },
+ "dm": {
+  "posted": "Your suggestion was posted: {{link}}",
+  "accepted": "Your suggestion was accepted: {{link}}",
+  "rejected": "Your suggestion was rejected: {{link}}"
+ },
+ "dashboard": {
+  "title": "Send Suggestion",
+  "posted": "It is posted in the suggestions channel of Ayako's support server.",
+  "author": "Your account is shown as its author.",
+  "anonymous": "The post hides your name from members.",
+  "dm": "You get a DM when it is posted, accepted or rejected.",
+  "notMember": "Join Ayako's support server to send a suggestion.",
+  "off": "Suggestions are turned off."
+ },
+ "settings": {
+  "configTitle": "Suggestions",
+  "overviewDescription": "Member suggestions with voting and approver verdicts.",
+  "groups": {
+   "general": "General",
+   "cleanup": "Cleanup",
+   "access": "Access",
+   "bot": "Custom Bot",
+   "presence": "Bot Presence",
+   "profile": "Bot Profile"
+  },
+  "fields": {
+   "active": "Enabled",
+   "channel": "Suggestions Channel",
+   "design": "Saved Design",
+   "anonVote": "Anonymous Votes",
+   "anonSuggestion": "Anonymous Suggestions",
+   "dmAuthor": "DM Author",
+   "pingRoles": "Ping Roles",
+   "pingUsers": "Ping Users",
+   "deleteApproved": "Delete Accepted",
+   "deleteApprovedAfter": "Delete Accepted After",
+   "deleteDenied": "Delete Rejected",
+   "deleteDeniedAfter": "Delete Rejected After",
+   "approverRoles": "Approver Roles",
+   "noVoteRoles": "No-Vote Roles",
+   "noVoteUsers": "No-Vote Users",
+   "noSendRoles": "No-Send Roles",
+   "noSendUsers": "No-Send Users",
+   "botToken": "Custom Bot Token",
+   "presenceType": "Activity Type",
+   "presenceText": "Activity Text",
+   "presenceEmoji": "Status Emoji",
+   "profileNick": "Nickname",
+   "profileAvatar": "Server Avatar",
+   "profileBanner": "Server Banner",
+   "profileBio": "Server Bio"
+  },
+  "descriptions": {
+   "active": "Whether suggestions are enabled",
+   "channel": "The channel suggestions are posted in",
+   "design": "A design saved in the embed builder or component builder, used for new suggestions. Vote and moderation buttons are added below it. Placeholders: {{list}}",
+   "anonVote": "Hide who voted on a suggestion",
+   "anonSuggestion": "Hide who sent a suggestion",
+   "dmAuthor": "DM the author when their suggestion is posted, accepted or rejected",
+   "pingRoles": "Roles pinged when a suggestion is posted",
+   "pingUsers": "Users pinged when a suggestion is posted",
+   "deleteApproved": "Delete accepted suggestions after a while",
+   "deleteApprovedAfter": "How long an accepted suggestion survives",
+   "deleteDenied": "Delete rejected suggestions after a while",
+   "deleteDeniedAfter": "How long a rejected suggestion survives",
+   "approverRoles": "Roles that can accept, reject and ban (Manage Server if empty)",
+   "noVoteRoles": "These roles may not vote",
+   "noVoteUsers": "These users may not vote",
+   "noSendRoles": "These roles may not send suggestions",
+   "noSendUsers": "These users may not send suggestions",
+   "botToken": "Post suggestions as your own bot. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
+   "presenceType": "What the bot appears to be doing.",
+   "presenceText": "The text shown after the activity type.",
+   "presenceEmoji": "Emoji shown beside a Custom status.",
+   "profileNick": "The nickname the bot uses in this server.",
+   "profileAvatar": "Server-specific avatar. Paste a Discord image link.",
+   "profileBanner": "Server-specific banner. Paste a Discord image link.",
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box stays empty after you set it."
+  },
+  "reasons": {
+   "customBotOnly": "Set a custom bot token first."
+  },
+  "presenceTypes": {
+   "Playing": "Playing",
+   "Listening": "Listening to",
+   "Watching": "Watching",
+   "Competing": "Competing in",
+   "Custom": "Custom status"
+  },
+  "profileWriteFailed": "I could not update the profile. Check my permissions and try again.",
+  "presenceEmojiNotFound": "No emoji named {{name}} in this server."
+ },
+ "guide": {
+  "title": "Suggestions Setup Guide",
+  "intro": "Pick the channel suggestions are posted in, then enable the system. Members send suggestions with {{command}}.",
+  "advertText": "**New here?** The Setup Guide walks you through the suggestion options.",
+  "advertButton": "Setup Guide",
+  "enable": "Turn suggestions on"
+ },
+ "botToken": {
+  "invalid": "That token was rejected by Discord. Copy it again from the Developer Portal.",
+  "keyMissing": "I could not securely store that token. Please report this."
+ },
+ "errors": {
+  "notEnabled": "Suggestions are not enabled in this server.",
+  "cannotSend": "You are not allowed to send suggestions.",
+  "cannotVote": "You are not allowed to vote on suggestions.",
+  "notFound": "This suggestion no longer exists.",
+  "anonVote": "Votes are anonymous in this server.",
+  "notOwner": "Only the author or an approver can delete this suggestion.",
+  "youNoPerms": "You are not allowed to do that.",
+  "missingPerms": "I could not post your suggestion. Your text is attached so it is not lost."
+ }
+}
