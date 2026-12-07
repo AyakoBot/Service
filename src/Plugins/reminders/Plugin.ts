@@ -67,8 +67,11 @@ export default class RemindersPlugin extends Plugin<Events, RemindersLanguage> {
   this.client.cache.on('scheduleExpired', (key: unknown) =>
    this.engine.onScheduleExpired(String(key)),
   );
-  this.engine.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
  }
+
+ start = () => {
+  this.engine.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
+ };
 
  getCommands = () => ({
   commands: [

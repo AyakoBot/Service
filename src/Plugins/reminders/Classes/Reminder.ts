@@ -1,4 +1,5 @@
 import { RequestHandlerError, type API } from '@ayako/api';
+import { DASHBOARD_REMINDER_CHANNEL, ReminderError, ReminderErrorCode } from '@ayako/utility';
 import { ContainerBuilder, TextDisplayBuilder } from '@discordjs/builders';
 import {
  MessageFlags,
@@ -14,7 +15,7 @@ import { findFocusedString, getStringOption } from '../../../Util/interactionOpt
 import parseDuration from '../../../Util/parseDuration.js';
 import type RemindersPlugin from '../Plugin.js';
 
-import DBReminder, { minDurationMs, ReminderErrors } from './DBReminder.js';
+import DBReminder from './DBReminder.js';
 import { commandName, ReminderOption, ReminderSub } from './Routes.js';
 
 type Sub = APIApplicationCommandInteractionDataSubcommandOption;
@@ -23,6 +24,9 @@ const origin = 'Reminders';
 const maxListEntries = 20;
 
 const toId = (startTime: unknown) => Number(startTime).toString(36);
+
+const placeOf = (channelId: string, website: string) =>
+ channelId === DASHBOARD_REMINDER_CHANNEL ? website : `<#${channelId}>`;
 
 export default class Reminder extends DBReminder {
  static async create(
@@ -34,7 +38,6 @@ export default class Reminder extends DBReminder {
   if (!userId) return;
 
   const durationMs = parseDuration(getStringOption(sub, ReminderOption.Duration)) ?? 0;
-  if (durationMs < minDurationMs) throw new Error(ReminderErrors.tooShort);
 
   const row = await plugin.engine.schedule({
    userId,
@@ -67,7 +70,8 @@ export default class Reminder extends DBReminder {
    .slice(0, maxListEntries)
    .map(
     (row) =>
-     `<#${row.channelId}> | <t:${Math.floor(Number(row.endTime) / 1000)}:R> | ` +
+     `${placeOf(row.channelId, t.base.t.Website())} | ` +
+     `<t:${Math.floor(Number(row.endTime) / 1000)}:R> | ` +
      `\`${toId(row.startTime)}\`\n> ${row.reason}`,
    );
 
@@ -120,7 +124,7 @@ export default class Reminder extends DBReminder {
 
  async edit(cmd: APIChatInputApplicationCommandInteraction, sub: Sub) {
   const row = await this.get();
-  if (!row) throw new Error(ReminderErrors.notFound);
+  if (!row) throw new ReminderError(ReminderErrorCode.NotFound);
 
   const updated = await super.edit(cmd, sub, getStringOption(sub, ReminderOption.Content));
 
@@ -131,10 +135,9 @@ export default class Reminder extends DBReminder {
 
  async delete(cmd: APIChatInputApplicationCommandInteraction) {
   const row = await this.get();
-  if (!row) throw new Error(ReminderErrors.notFound);
+  if (!row) throw new ReminderError(ReminderErrorCode.NotFound);
 
   const deleted = await super.delete(cmd);
-  await this.plugin.engine.disarm(this.userId, this.startTime);
 
   const t = await this.plugin.t(cmd.guild_id ?? null);
   ephemeralNote.call(this.plugin, cmd, t.deleted({ reason: row.reason }));

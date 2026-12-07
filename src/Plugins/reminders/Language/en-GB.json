@@ -9,6 +9,8 @@
  },
  "errors": {
   "tooShort": "The Duration must be at least 10 Seconds.",
-  "notFound": "This Reminder doesn't exist."
+  "notFound": "This Reminder doesn't exist.",
+  "reminderCap": "You have too many open Reminders. Delete one first.",
+  "reasonLength": "The Reminder text must be 1 to 2000 characters long."
  }
 }
