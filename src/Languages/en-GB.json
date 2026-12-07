@@ -583,6 +583,14 @@
   "votepunish": "Vote-Punish"
  },
  "t": {
+  "refusals": {
+   "unknownSetting": "This feature is not available on this server.",
+   "missingManageServer": "You need the Manage Server permission.",
+   "unknownChannel": "That channel was not found on this server.",
+   "missingAccess": "You or the bot cannot access that channel.",
+   "unknownRow": "That entry was not found on this server.",
+   "tryAgain": "This could not be checked. Try again later."
+  },
   "unknownUser": "Unknown User",
   "MessageID": "Message ID",
   "MessageURL": "Message URL",
@@ -720,9 +728,18 @@
   "InviteCustomBot": "Invite Custom Bot",
   "Invite": "Invite",
   "Other": "Other",
+  "General": "General",
   "Page": "Page",
+  "Home": "Home",
+  "Share": "Share",
+  "Search": "Search",
+  "Details": "Details",
+  "Settings": "Settings",
+  "Usage": "Usage",
+  "Options": "Options",
   "Scopes": "Scopes",
   "Result": "Result",
+  "About": "About",
   "stagePrivacyLevels": ["Public", "Server Only"],
   "none": "none",
   "featuresName": "Features",
@@ -755,6 +772,7 @@
   "truncated": "{{shown}} of {{total}} saved designs listed, newest first.",
   "notFound": "That saved design no longer exists. Pick another one.",
   "tooLarge": "too large here ({{count}} of {{limit}})",
-  "tooLargeReason": "This design has {{count}} components, but this message holds at most {{limit}} of yours. Trim it in the component builder first."
+  "tooLargeReason": "This design has {{count}} components, but this message holds at most {{limit}} of yours. Trim it in the component builder first.",
+  "inUse": "Still used by {{list}}. Pick a different design there first, then delete this one."
  }
 }

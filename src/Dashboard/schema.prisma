@@ -1,0 +1,40 @@
+//#region IGNORE
+
+generator client {
+ provider = "prisma-client-js"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+//#endregion
+
+model ApiKey {
+ userId    String   @id @db.VarChar
+ keyHash   String   @unique @db.VarChar
+ createdAt DateTime @default(now())
+}
+
+model ShortUrlAccess {
+ userId String @id @db.VarChar
+}
+
+model ShortUrl {
+ id        String        @id @db.VarChar
+ userId    String        @db.VarChar
+ forward   String
+ createdAt DateTime      @default(now())
+ uses      ShortUrlUse[]
+
+ @@index([userId])
+}
+
+model ShortUrlUse {
+ id         Int      @id @default(autoincrement())
+ shortUrlId String   @db.VarChar
+ usedAt     DateTime @default(now())
+ shortUrl   ShortUrl @relation(fields: [shortUrlId], references: [id], onDelete: Cascade)
+
+ @@index([shortUrlId])
+}
