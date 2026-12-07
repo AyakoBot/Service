@@ -42,6 +42,8 @@ export default class CustomClient {
  };
 
  createBaseAPI = (guildId: string) => {
+  if (this.client.passive) return this.client.getBaseAPI(guildId);
+
   const api = new API(
    (this.client.isDev ? process.env.DevToken : process.env.Token)!.replace('Bot ', ''),
    this.plugin.logger,
@@ -63,7 +65,9 @@ export default class CustomClient {
   const entry = await base.get();
   if (!entry || !entry.token) return null;
 
-  const api = new API(entry.token, this.plugin.logger, this.client.cache, guildId);
+  const api = this.client.passive
+   ? this.client.getTokenAPI(entry.token, guildId)
+   : new API(entry.token, this.plugin.logger, this.client.cache, guildId);
   const gate = await gateToken(this.client.tokenBreaker, guildId, api.botId, Date.now(), () =>
    checkToken(api, guildId),
   );
