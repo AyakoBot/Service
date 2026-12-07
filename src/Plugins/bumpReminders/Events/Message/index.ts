@@ -2,7 +2,7 @@ import { matches, withinReplyWindow, type BumpMessage } from '../../Classes/Prov
 import { origin } from '../../Classes/Routes.js';
 import type BumpRemindersPlugin from '../../Plugin.js';
 
-const replyDeleteDelayMs = 5000;
+const replyDeleteDelaySeconds = 5;
 
 export default async function (this: BumpRemindersPlugin, data: BumpMessage) {
  if (!data.guild_id || !data.author.bot || !withinReplyWindow(data)) return;
@@ -25,10 +25,14 @@ export default async function (this: BumpRemindersPlugin, data: BumpMessage) {
  );
 
  if (!matched.some((setting) => setting.deleteReply)) return;
- setTimeout(() => {
-  void api.channels.deleteMessage(data.channel_id, data.id, {
-   origin,
+ await this.client.messageDeletes.later(
+  {
+   plugin: this.name,
+   guildId: data.guild_id,
+   channelId: data.channel_id,
+   messageIds: [data.id],
    reason: 'Bump confirmation cleanup',
-  });
- }, replyDeleteDelayMs);
+  },
+  replyDeleteDelaySeconds,
+ );
 }

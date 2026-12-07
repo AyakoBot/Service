@@ -1,46 +1,41 @@
+import {
+ armSchedule,
+ claimSchedule,
+ disarmSchedule,
+ isScheduleArmed,
+ scanScheduleDataKeys,
+ scheduleDataKey,
+ setScheduleData,
+ stripScheduleDataPrefix,
+ stripScheduleMarkerPrefix,
+} from '@ayako/utility';
+
 import type Client from '../Classes/Client.js';
 
-const markerKey = (key: string) => `scheduled:${key}`;
-export const dataKey = (key: string) => `scheduled-data:${key}`;
+export const dataKey = scheduleDataKey;
+export const stripMarkerPrefix = stripScheduleMarkerPrefix;
+export const stripDataPrefix = stripScheduleDataPrefix;
 
 export const arm = async function (this: Client, key: string, value: string, seconds: number) {
- const db = this.cache.scheduleDb;
- if (!db) return;
-
- await db.set(markerKey(key), 'true', 'EX', Math.max(1, Math.round(seconds)));
- await db.set(dataKey(key), value);
+ if (this.cache.scheduleDb) await armSchedule.call(this.cache.scheduleDb, key, value, seconds);
 };
 
 export const disarm = async function (this: Client, key: string) {
- const db = this.cache.scheduleDb;
- if (!db) return;
-
- await db.del(markerKey(key), dataKey(key));
+ if (this.cache.scheduleDb) await disarmSchedule.call(this.cache.scheduleDb, key);
 };
 
 export const isArmed = async function (this: Client, key: string) {
- const db = this.cache.scheduleDb;
- if (!db) return false;
-
- return (await db.expiretime(markerKey(key))) > 0;
+ return this.cache.scheduleDb ? isScheduleArmed.call(this.cache.scheduleDb, key) : false;
 };
 
 export const scanDataKeys = async function (this: Client, match: string): Promise<string[]> {
- const db = this.cache.scheduleDb;
- if (!db) return [];
-
- const keys: string[] = [];
- let cursor = '0';
-
- do {
-  const res = (await db.call('SCAN', cursor, 'MATCH', match, 'COUNT', 200)) as [string, string[]];
-  const [next, batch] = res;
-  cursor = next;
-  keys.push(...batch);
- } while (cursor !== '0');
-
- return [...new Set(keys)];
+ return this.cache.scheduleDb ? scanScheduleDataKeys.call(this.cache.scheduleDb, match) : [];
 };
 
-export const stripMarkerPrefix = (rawKey: string) => rawKey.replace(/^scheduled:/, '');
-export const stripDataPrefix = (rawKey: string) => rawKey.replace(/^scheduled-data:/, '');
+export const setData = async function (this: Client, key: string, value: string) {
+ if (this.cache.scheduleDb) await setScheduleData.call(this.cache.scheduleDb, key, value);
+};
+
+export const claim = async function (this: Client, key: string): Promise<string | null> {
+ return this.cache.scheduleDb ? claimSchedule.call(this.cache.scheduleDb, key) : null;
+};
