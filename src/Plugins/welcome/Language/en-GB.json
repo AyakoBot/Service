@@ -1,7 +1,7 @@
 {
  "settings": {
   "configTitle": "Welcome",
-  "overviewDescription": "Welcome and goodbye messages, with an optional random-GIF pool. Save GIFs by right-clicking a message and picking the \"Save GIF\" app command.",
+  "overviewDescription": "Welcome and goodbye messages, with an optional random-GIF pool.",
   "groups": {
    "welcome": "Welcome",
    "goodbye": "Goodbye",
@@ -32,7 +32,7 @@
    "pingJoin": "Mention the joining user above the message, unless your component design already mentions them",
    "pingRoles": "Roles to mention above the message, unless your component design already mentions them",
    "pingUsers": "Users to mention above the message, unless your component design already mentions them",
-   "botToken": "Send greetings as your own bot instead of mine. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
+   "botToken": "Send greetings as your own bot. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
    "presenceType": "What the bot appears to be doing.",
    "presenceText": "The text shown after the activity type.",
    "presenceEmoji": "Emoji shown beside a Custom status.",
@@ -41,7 +41,7 @@
    "profileBanner": "Server-specific banner. Paste a Discord image link.",
    "inviteBot": "Get an invite link for your custom bot.",
    "clearToken": "Remove the custom bot and go back to the default bot.",
-   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box always looks empty even once set."
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box stays empty after you set it."
   },
   "actions": {
    "testWelcome": "Test Welcome",
@@ -54,7 +54,7 @@
   },
   "test": {
    "sent": "Test message sent.",
-   "failed": "Nothing sent - set a channel and make sure the referenced saved message still exists."
+   "failed": "Nothing sent. Set a channel and make sure the referenced saved message still exists."
   },
   "options": {
    "playing": "Playing",
@@ -112,8 +112,35 @@
   "alreadySaved": "That image is already in the pool.",
   "embedPending": "Discord hasn't loaded this link's preview yet. Wait for the GIF to appear, then try again."
  },
+ "gifImport": {
+  "title": "Import GIFs",
+  "pool": "Pool",
+  "limit": "Scan limit",
+  "limitValue": "{{count}} messages",
+  "scans": "Saves image links from the newest {{count}} messages.",
+  "shownIn": {
+   "welcome": "Imported images can appear in the welcome message.",
+   "goodbye": "Imported images can appear in the goodbye message."
+  },
+  "removable": "Links can be removed again from the GIF list.",
+  "summary": "Images added: {{added}}. Already saved: {{alreadySaved}}. Messages scanned: {{scanned}}.",
+  "stoppedEarly": "The scan stopped early.",
+  "ageRestricted": "Images cannot be imported from an age-restricted channel."
+ },
  "botToken": {
   "invalid": "That token was rejected by Discord. Copy it again from the Developer Portal.",
   "keyMissing": "I could not securely store that token. Please report this."
+ },
+ "testGreeting": {
+  "greeting": "Greeting",
+  "posted": {
+   "welcome": "The welcome message is posted in that channel with you as the member, using the saved design or the default text, plus a random pool GIF when the pool has one.",
+   "goodbye": "The goodbye message is posted in that channel with you as the member, using the saved design or the default text, plus a random pool GIF when the pool has one."
+  },
+  "rolesPinged": "The listed roles are pinged.",
+  "usersPinged": "The listed users are pinged.",
+  "youPinged": "You are pinged.",
+  "noChannel": "Set a channel for this message first.",
+  "failed": "The message could not be sent. Check that I can send messages in that channel."
  }
 }

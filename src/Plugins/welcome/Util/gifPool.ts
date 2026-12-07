@@ -43,13 +43,12 @@ export const extractGifUrls = (msg: Pick<APIMessage, 'content' | 'embeds' | 'att
  ];
 };
 
-export const saveGifs = async function (
+export const saveGifUrls = async function (
  this: WelcomePlugin,
  guildId: string,
  kind: GreetingKind,
- msg: Pick<APIMessage, 'content' | 'embeds' | 'attachments'>,
+ urls: string[],
 ) {
- const urls = extractGifUrls(msg);
  if (!urls.length) return { found: 0, added: 0 };
 
  const { count } = await this.client.db.client.welcomeGif.createMany({
@@ -58,6 +57,15 @@ export const saveGifs = async function (
  });
 
  return { found: urls.length, added: count };
+};
+
+export const saveGifs = async function (
+ this: WelcomePlugin,
+ guildId: string,
+ kind: GreetingKind,
+ msg: Pick<APIMessage, 'content' | 'embeds' | 'attachments'>,
+) {
+ return saveGifUrls.call(this, guildId, kind, extractGifUrls(msg));
 };
 
 export const countGifs = async function (

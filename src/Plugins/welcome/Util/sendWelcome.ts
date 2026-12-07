@@ -1,35 +1,27 @@
-import {
- ComponentType,
- MessageFlags,
- type APIEmbed,
- type APIMessageTopLevelComponent,
- type APIUser,
-} from 'discord-api-types/v10';
+import type { RUser } from '@ayako/utility';
+import { ComponentType, MessageFlags, type APIEmbed, type APIUser } from 'discord-api-types/v10';
 
 import { MessagePayload } from '../../../Classes/abstracts/MessagePayload.js';
 import interpolate from '../../../Util/interpolate.js';
+import { hasGifPlaceholder, unfilledMediaSlot } from '../../../Util/mediaSlots.js';
 import { memberCountVars } from '../../../Util/memberCounts.js';
 import {
  memberVars,
  serverVars,
  type PlaceholderVars,
 } from '../../../Util/placeholderVars.js';
+import { resolveSavedContent } from '../../../Util/savedRef.js';
 import type { GreetingKind } from '../Classes/Enums.js';
 import type WelcomePlugin from '../Plugin.js';
 
 import { pickRandomGif } from './gifPool.js';
 import { pingContent, withPings } from './greetingPings.js';
-import { getGreetingConfig, type GreetingConfig } from './welcomeConfig.js';
-import { hasGifPlaceholder, unfilledMediaSlot } from './welcomePlaceholders.js';
-
-type GreetingContent =
- | { embed: APIEmbed; components?: undefined }
- | { embed?: undefined; components: APIMessageTopLevelComponent[] };
+import { getGreetingConfig } from './welcomeConfig.js';
 
 const buildVars = async function (
  this: WelcomePlugin,
  guildId: string,
- user: APIUser,
+ user: APIUser | RUser,
  gif: string | null,
  counts: PlaceholderVars,
 ): Promise<PlaceholderVars> {
@@ -41,35 +33,11 @@ const buildVars = async function (
  };
 };
 
-const resolveContent = async function (
- this: WelcomePlugin,
- guildId: string,
- config: GreetingConfig,
-): Promise<GreetingContent | null> {
- if (config.components) {
-  const saved = await this.client.db.client.customComponents.findFirst({
-   where: { guild: guildId, name: config.components },
-  });
-  if (saved?.components) {
-   return { components: saved.components as unknown as APIMessageTopLevelComponent[] };
-  }
- }
-
- if (config.embed) {
-  const saved = await this.client.db.client.customEmbed.findFirst({
-   where: { guild: guildId, name: config.embed },
-  });
-  if (saved?.embed) return { embed: saved.embed as APIEmbed };
- }
-
- return null;
-};
-
 export default async function sendGreeting(
  this: WelcomePlugin,
  kind: GreetingKind,
  guildId: string,
- user: APIUser,
+ user: APIUser | RUser,
  force = false,
 ): Promise<boolean> {
  if (user.bot) return false;
@@ -81,7 +49,7 @@ export default async function sendGreeting(
  if (!force && !config.active) return false;
  if (!config.channel) return false;
 
- const resolved = await resolveContent.call(this, guildId, config);
+ const resolved = await resolveSavedContent.call(this.client, guildId, config.design);
  const gif = await pickRandomGif.call(this, guildId, kind);
  const template = resolved?.components ?? resolved?.embed;
  const counts = await memberCountVars.call(this, guildId, template, row.botToken);

@@ -26,6 +26,10 @@ model WelcomeSetting {
  welcomeChannel    String?  @db.VarChar
  welcomeEmbed      String?  @db.VarChar
  welcomeComponents String?  @db.VarChar
+ welcomeEmbedId          Decimal?          @db.Decimal
+ welcomeEmbedDesign      CustomEmbed?      @relation("WelcomeSettingWelcomeEmbed", fields: [welcomeEmbedId], references: [id], onDelete: Restrict)
+ welcomeComponentsId     Decimal?          @db.Decimal
+ welcomeComponentsDesign CustomComponents? @relation("WelcomeSettingWelcomeComponents", fields: [welcomeComponentsId], references: [id], onDelete: Restrict)
  welcomePingJoin   Boolean  @default(false)
  welcomePingRoles  String[] @db.VarChar
  welcomePingUsers  String[] @db.VarChar
@@ -35,6 +39,10 @@ model WelcomeSetting {
  goodbyeChannel    String?  @db.VarChar
  goodbyeEmbed      String?  @db.VarChar
  goodbyeComponents String?  @db.VarChar
+ goodbyeEmbedId          Decimal?          @db.Decimal
+ goodbyeEmbedDesign      CustomEmbed?      @relation("WelcomeSettingGoodbyeEmbed", fields: [goodbyeEmbedId], references: [id], onDelete: Restrict)
+ goodbyeComponentsId     Decimal?          @db.Decimal
+ goodbyeComponentsDesign CustomComponents? @relation("WelcomeSettingGoodbyeComponents", fields: [goodbyeComponentsId], references: [id], onDelete: Restrict)
  goodbyePingRoles  String[] @db.VarChar
  goodbyePingUsers  String[] @db.VarChar
  goodbyeGifChannel String?  @db.VarChar

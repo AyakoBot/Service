@@ -17,6 +17,7 @@ import Plugin, {
 } from '../../Classes/abstracts/Plugin.js';
 import type Client from '../../Classes/Client.js';
 import { EmoteName } from '../../Classes/EmoteName.js';
+import type { ActionCard, ActionResult } from '../../Util/dashboardAccess.js';
 import {
  countPlaceholders,
  MessagePlaceholder,
@@ -32,6 +33,7 @@ import {
 } from '../settings/SettingsSchema.js';
 
 import { WelcomeCommand, WelcomeSettingName, WelcomeSubcommand } from './Classes/Commands.js';
+import type { GreetingKind } from './Classes/Enums.js';
 import { WelcomeRoute } from './Classes/Routes.js';
 import guildAuditLogEntryCreate from './Events/GuildAuditLogEntryCreate/index.js';
 import guildMemberAdd from './Events/GuildMemberAdd/index.js';
@@ -46,7 +48,10 @@ import {
  welcomeProfileImageTransform,
  welcomeProfileVirtual,
 } from './Util/botToken.js';
-import { savedDesignField } from '../../Util/savedRef.js';
+import * as gifImport from './Util/gifImport.js';
+import { goodbyeExpired, reconcileGoodbyes } from './Util/leave.js';
+import * as testGreeting from './Util/testGreeting.js';
+import { savedDesignField, type SavedDesignColumns } from '../../Util/savedRef.js';
 
 type Events =
  | GatewayDispatchEvents.GuildAuditLogEntryCreate
@@ -56,7 +61,7 @@ type Events =
  | GatewayDispatchEvents.InteractionCreate;
 
 type WelcomeLanguage = typeof en;
-type WelcomeTranslator = TranslatorType<WelcomeLanguage> & { base: BaseLang };
+export type WelcomeTranslator = TranslatorType<WelcomeLanguage> & { base: BaseLang };
 
 type WelcomeVirtualColumns = {
  profileNick: string | null;
@@ -84,10 +89,21 @@ const welcomePlaceholders = withBasePlaceholders(...welcomeExtras);
 const placeholderDoc = buildPlaceholderDoc(...welcomeExtras);
 const welcomeAppends = 2;
 
+export const welcomeDesignColumns: SavedDesignColumns = {
+ embed: 'welcomeEmbed',
+ components: 'welcomeComponents',
+};
+
+export const goodbyeDesignColumns: SavedDesignColumns = {
+ embed: 'goodbyeEmbed',
+ components: 'goodbyeComponents',
+};
+
 const greetingChannelTypes = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
 const goodbyeFirst = (schema: SettingsSchemaDef): SettingsSchemaDef => ({
  ...schema,
+ title: (t: WelcomeTranslator) => t.settings.groups.goodbye(),
  groups: [
   ...schema.groups.filter((group) => group.id === WelcomeGroups.Goodbye),
   ...schema.groups.filter((group) => group.id !== WelcomeGroups.Goodbye),
@@ -148,7 +164,17 @@ export default class WelcomePlugin extends Plugin<Events, WelcomeLanguage> {
   this.logger.setLevel(LogLevel.silly);
 
   assertSchemaValid(this.settingsSchema);
+
+  this.client.cache.on('scheduleExpired', (key: unknown) =>
+   goodbyeExpired
+    .call(this, String(key))
+    .catch((e: Error) => this.nonFatalError(e, 'goodbyeExpired')),
+  );
  }
+
+ start = () => {
+  reconcileGoodbyes.call(this).catch((e: Error) => this.nonFatalError(e, 'reconcileGoodbyes'));
+ };
 
  getEmojiSyncTokens = async (): Promise<string[]> => {
   const rows = await this.client.db.client.welcomeSetting.findMany({
@@ -194,6 +220,41 @@ export default class WelcomePlugin extends Plugin<Events, WelcomeLanguage> {
   await this.client.db.client.welcomeGif.deleteMany({ where: { guild: guildId } });
   await this.client.db.client.welcomeSetting.deleteMany({ where: { guild: guildId } });
  };
+
+ checkGifImport = (
+  guildId: string,
+  userId: string,
+  kind: GreetingKind,
+  channelId: string,
+ ): Promise<ActionCard> => gifImport.checkGifImport.call(this, guildId, userId, kind, channelId);
+
+ runGifImport = (
+  guildId: string,
+  userId: string,
+  kind: GreetingKind,
+  channelId: string,
+ ): Promise<ActionResult> => gifImport.runGifImport.call(this, guildId, userId, kind, channelId);
+
+ listPoolGifs = (
+  guildId: string,
+  userId: string,
+  kind: GreetingKind,
+  page: number,
+ ): ReturnType<typeof gifImport.listPoolGifs> =>
+  gifImport.listPoolGifs.call(this, guildId, userId, kind, page);
+
+ deletePoolGif = (
+  guildId: string,
+  userId: string,
+  kind: GreetingKind,
+  id: string,
+ ): Promise<boolean> => gifImport.deletePoolGif.call(this, guildId, userId, kind, id);
+
+ checkTestGreeting = (guildId: string, userId: string, kind: GreetingKind): Promise<ActionCard> =>
+  testGreeting.checkTestGreeting.call(this, guildId, userId, kind);
+
+ runTestGreeting = (guildId: string, userId: string, kind: GreetingKind): Promise<ActionResult> =>
+  testGreeting.runTestGreeting.call(this, guildId, userId, kind);
 
  getCommands = () => ({
   commands: [
@@ -267,11 +328,7 @@ export default class WelcomePlugin extends Plugin<Events, WelcomeLanguage> {
       description: (t: WelcomeTranslator) =>
        t.settings.descriptions.design({ list: placeholderDoc }),
       arity: FieldArity.Single,
-      ...savedDesignField(
-       'welcomeSetting',
-       { embed: 'welcomeEmbed', components: 'welcomeComponents' },
-       welcomeAppends,
-      ),
+      ...savedDesignField('welcomeSetting', welcomeDesignColumns, welcomeAppends),
      },
      {
       column: 'welcomePingJoin',
@@ -340,11 +397,7 @@ export default class WelcomePlugin extends Plugin<Events, WelcomeLanguage> {
       description: (t: WelcomeTranslator) =>
        t.settings.descriptions.design({ list: placeholderDoc }),
       arity: FieldArity.Single,
-      ...savedDesignField(
-       'welcomeSetting',
-       { embed: 'goodbyeEmbed', components: 'goodbyeComponents' },
-       welcomeAppends,
-      ),
+      ...savedDesignField('welcomeSetting', goodbyeDesignColumns, welcomeAppends),
      },
      {
       column: 'goodbyePingRoles',

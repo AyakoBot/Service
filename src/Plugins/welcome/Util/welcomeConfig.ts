@@ -1,12 +1,13 @@
 import type { WelcomeSetting } from '@ayako/database';
 
+import { designRefs, type SavedDesignRefs } from '../../../Util/savedRef.js';
 import { GreetingKind } from '../Classes/Enums.js';
+import { goodbyeDesignColumns, welcomeDesignColumns } from '../Plugin.js';
 
 export interface GreetingConfig {
  active: boolean;
  channel: string | null;
- embed: string | null;
- components: string | null;
+ design: SavedDesignRefs;
  pingJoin: boolean;
  pingRoles: string[];
  pingUsers: string[];
@@ -17,8 +18,7 @@ export const getGreetingConfig = (row: WelcomeSetting, kind: GreetingKind): Gree
   ? {
      active: row.welcomeActive,
      channel: row.welcomeChannel,
-     embed: row.welcomeEmbed,
-     components: row.welcomeComponents,
+     design: designRefs(row, welcomeDesignColumns),
      pingJoin: row.welcomePingJoin,
      pingRoles: row.welcomePingRoles,
      pingUsers: row.welcomePingUsers,
@@ -26,8 +26,7 @@ export const getGreetingConfig = (row: WelcomeSetting, kind: GreetingKind): Gree
   : {
      active: row.goodbyeActive,
      channel: row.goodbyeChannel,
-     embed: row.goodbyeEmbed,
-     components: row.goodbyeComponents,
+     design: designRefs(row, goodbyeDesignColumns),
      pingJoin: false,
      pingRoles: row.goodbyePingRoles,
      pingUsers: row.goodbyePingUsers,

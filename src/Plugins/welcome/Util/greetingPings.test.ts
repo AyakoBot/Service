@@ -17,8 +17,7 @@ const user = { id: '42' } as APIUser;
 const config = (over: Partial<GreetingConfig> = {}): GreetingConfig => ({
  active: true,
  channel: 'c1',
- embed: null,
- components: 'design',
+ design: { embed: null, components: 'design', embedId: null, componentsId: null },
  pingJoin: true,
  pingRoles: [],
  pingUsers: [],

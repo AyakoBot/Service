@@ -1,3 +1,4 @@
+import type { RUser } from '@ayako/utility';
 import {
  ComponentType,
  type APIMessageTopLevelComponent,
@@ -35,7 +36,7 @@ const mentionsIn = (components: APIMessageTopLevelComponent[]): Mentioned => {
  return { users: idsIn(text, /<@!?([0-9]+)>/g), roles: idsIn(text, /<@&([0-9]+)>/g) };
 };
 
-export const pingContent = (config: GreetingConfig, user: APIUser, mentioned = none) =>
+export const pingContent = (config: GreetingConfig, user: APIUser | RUser, mentioned = none) =>
  [
   config.pingJoin && !mentioned.users.has(user.id) ? `<@${user.id}>` : '',
   config.pingRoles
@@ -53,7 +54,7 @@ export const pingContent = (config: GreetingConfig, user: APIUser, mentioned = n
 export const withPings = (
  components: APIMessageTopLevelComponent[],
  config: GreetingConfig,
- user: APIUser,
+ user: APIUser | RUser,
 ): APIMessageTopLevelComponent[] => {
  const pings = pingContent(config, user, mentionsIn(components));
 
