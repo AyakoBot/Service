@@ -3,6 +3,7 @@ import { type APIMessageComponentInteraction } from 'discord-api-types/v10';
 import ephemeralNote, { editOriginal } from '../../Util/respond.js';
 import { renderPayoutGraph } from '../../../../Util/payoutGraph.js';
 import type EconomyPlugin from '../../Plugin.js';
+import { curveTitle, recurringNotes, recurringReward } from '../../Util/recurringReward.js';
 
 export default async function (
  this: EconomyPlugin,
@@ -14,18 +15,10 @@ export default async function (
 
  const t = await this.t(guildId);
 
- const row = await this.client.db.client.economyRoleReward.findFirst({
-  where: { id: rowId, guild: guildId },
- });
+ const row = await recurringReward.call(this, guildId, rowId);
 
- if (!row) {
-  ephemeralNote.call(this, cmd, t.shop.missing());
-
-  return;
- }
-
- if (row.payEvery <= 0 || row.recurringAmount <= 0) {
-  ephemeralNote.call(this, cmd, t.settings.rewards.previewNeedsRecurring());
+ if (typeof row === 'string') {
+  ephemeralNote.call(this, cmd, recurringNotes[row](t));
 
   return;
  }
@@ -34,11 +27,7 @@ export default async function (
   row.recurringAmount,
   row.curveModifier,
   row.curve,
-  t.settings.rewards.previewTitle({
-   base: String(row.recurringAmount),
-   curve: t.settings.rewards.curves[row.curve](),
-   modifier: String(row.curveModifier),
-  }),
+  curveTitle.call(this, t, row),
  );
 
  await editOriginal.call(this, cmd, {

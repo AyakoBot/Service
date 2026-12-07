@@ -1,9 +1,13 @@
 export enum EconomyCommand {
  Shop = 'shop',
  Balance = 'balance',
- Baltop = 'baltop',
+ Leaderboard = 'leaderboard',
  Inventory = 'inventory',
  Pay = 'pay',
+ Economy = 'economy',
+}
+
+export enum LeaderboardSubcommand {
  Economy = 'economy',
 }
 

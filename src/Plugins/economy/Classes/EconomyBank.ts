@@ -118,6 +118,22 @@ export default class EconomyBank {
   return ahead + 1;
  };
 
+ peekRank = async (
+  guildId: string,
+  userId: string,
+ ): Promise<{ rank: number; balance: number } | null> => {
+  const self = await this.client.db.client.economyBalance.findUnique({
+   where: { guild_user: { guild: guildId, user: userId } },
+  });
+  if (!self) return null;
+
+  const ahead = await this.client.db.client.economyBalance.count({
+   where: { guild: guildId, balance: { gt: self.balance } },
+  });
+
+  return { rank: ahead + 1, balance: self.balance };
+ };
+
  private rollDay = async (guildId: string, userId: string, epoch: number): Promise<void> => {
   await this.client.db.client.economyBalance.updateMany({
    where: { guild: guildId, user: userId, earnedEpoch: { not: epoch } },

@@ -20,6 +20,7 @@ import type Client from '../../Classes/Client.js';
 import { EmoteName } from '../../Classes/EmoteName.js';
 import type { ExtractPayload } from '../../Types/gateway.js';
 import type { ButtonAction } from '../../Util/buttonActions.js';
+import { assertDashboardAccess } from '../../Util/dashboardAccess.js';
 import type { TranslatorType } from '../../Util/translator.js';
 import { EditorType } from '../settings/Plugin.js';
 import {
@@ -27,8 +28,14 @@ import {
  FieldArity,
  type SettingsSchemaDef,
 } from '../settings/SettingsSchema.js';
+import { BridgeError } from '../settings/Util/bridgeGuard.js';
 
-import { EconomyCommand, EconomyOption, EconomySubcommand } from './Classes/Commands.js';
+import {
+ EconomyCommand,
+ EconomyOption,
+ EconomySubcommand,
+ LeaderboardSubcommand,
+} from './Classes/Commands.js';
 import EconomyBank from './Classes/EconomyBank.js';
 import EconomyLogger from './Classes/EconomyLogger.js';
 import EconomyRewards from './Classes/EconomyRewards.js';
@@ -39,12 +46,14 @@ import rewardsSchema from './Classes/rewardsSchema.js';
 import { EconomyRoute } from './Classes/Routes.js';
 import channelDelete from './Events/ChannelDelete/index.js';
 import guildMemberUpdate from './Events/GuildMemberUpdate/index.js';
+import { boardSize } from './Events/InteractionCreate/admin.js';
 import interactionCreate from './Events/InteractionCreate/index.js';
 import messageCreate from './Events/MessageCreate/index.js';
 import messageDelete from './Events/MessageDelete/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
 import { BotProfilePart, botProfileImageTransform, botProfileVirtual } from './Util/botProfile.js';
 import { economyBotTokenTransform } from './Util/botToken.js';
+import * as recurringReward from './Util/recurringReward.js';
 import { shopChoices } from './Util/shopChoices.js';
 
 type EconomyVirtualColumns = {
@@ -174,11 +183,13 @@ export default class EconomyPlugin extends Plugin<Events, EconomyLanguage> {
    this.rewards.onScheduleExpired(String(key)),
   );
 
-  this.rewards.armSweep().catch((error: Error) => this.nonFatalError(error, 'economy.armSweep'));
-
   assertSchemaValid(this.settingsSchema);
   assertSchemaValid(rewardsSchema);
  }
+
+ start = () => {
+  this.rewards.armSweep().catch((error: Error) => this.nonFatalError(error, 'economy.armSweep'));
+ };
 
  symbolOf = (settings: EconomySetting): string =>
   settings.currencyEmote || settings.currencyName || '';
@@ -224,6 +235,38 @@ export default class EconomyPlugin extends Plugin<Events, EconomyLanguage> {
   });
  };
 
+ payoutCurvePreview = (
+  guildId: string,
+  userId: string,
+  rowId: string,
+ ): Promise<recurringReward.CurvePreview> =>
+  recurringReward.payoutCurvePreview.call(this, guildId, userId, rowId);
+
+ economyLeaderboard = async (
+  guildId: string,
+  userId: string,
+ ): Promise<{
+  top: { userId: string; balance: number }[];
+  own: { rank: number; balance: number } | null;
+ }> => {
+  await assertDashboardAccess.call(this, guildId, userId);
+
+  const settings = await this.client.db.client.economySetting.findUnique({
+   where: { guild: guildId },
+  });
+  if (!settings?.active) {
+   const t = await this.t(guildId);
+   throw new BridgeError(409, 'Economy is off', undefined, t.errors.inactive());
+  }
+
+  const [rows, own] = await Promise.all([
+   this.bank.top(guildId, boardSize),
+   this.bank.peekRank(guildId, userId),
+  ]);
+
+  return { top: rows.map((row) => ({ userId: row.user, balance: row.balance })), own };
+ };
+
  getCommands = () => ({
   commands: [
    new SlashCommandBuilder()
@@ -231,8 +274,13 @@ export default class EconomyPlugin extends Plugin<Events, EconomyLanguage> {
     .setDescription('Show how much currency you or another member has')
     .addUserOption(userOption(false)),
    new SlashCommandBuilder()
-    .setName(EconomyCommand.Baltop)
-    .setDescription('Show the richest members of this server'),
+    .setName(EconomyCommand.Leaderboard)
+    .setDescription('Show the top members of this server')
+    .addSubcommand(
+     new SlashCommandSubcommandBuilder()
+      .setName(LeaderboardSubcommand.Economy)
+      .setDescription('Show the richest members of this server'),
+    ),
    new SlashCommandBuilder()
     .setName(EconomyCommand.Shop)
     .setDescription('Browse the Roles you can buy with server currency'),

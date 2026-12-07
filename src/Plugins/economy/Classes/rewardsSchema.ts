@@ -1,7 +1,7 @@
 import { PayoutCurve, ShopButtonStyle, ShopSurface, type EconomyRoleReward } from '@ayako/database';
 
 import { createCrossAdvert } from '../../../Util/crossAdvert.js';
-import { savedDesignField } from '../../../Util/savedRef.js';
+import { savedDesignField, type SavedDesignColumns } from '../../../Util/savedRef.js';
 import { PluginBotKey } from '../../../Util/pluginBotKey.js';
 import { PluginName } from '../../../Classes/abstracts/Plugin.js';
 import { ComponentBuilderCommand } from '../../componentBuilder/Classes/Commands.js';
@@ -25,6 +25,11 @@ import { EconomyRoute } from './Routes.js';
 
 const panelAppends = 2;
 
+export const panelDesignColumns: SavedDesignColumns = {
+ embed: 'panelEmbed',
+ components: 'panelComponents',
+};
+
 const wantsPanel = (row: EconomyRewardRow): ShowIfResult => ({
  ok: row.shopType === ShopSurface.panel,
 });
@@ -44,9 +49,10 @@ const panelPost: SettingsFieldVirtual<EconomyRewardRow> = {
 
 const shopFooter = (t: EconomyTranslator, row: EconomyRewardRow): string =>
  t.settings.rewards.shopFooter({
-  command: row.panelEmbed
-   ? `/${EmbedBuilderCommand.EmbedBuilder}`
-   : `/${ComponentBuilderCommand.ComponentBuilder}`,
+  command:
+   (row.panelEmbedId ?? row.panelEmbed)
+    ? `/${EmbedBuilderCommand.EmbedBuilder}`
+    : `/${ComponentBuilderCommand.ComponentBuilder}`,
  });
 
 const customRoleAdvert = createCrossAdvert<EconomyRewardRow>({
@@ -210,11 +216,7 @@ const rewardsSchema: SettingsSchemaDef = {
      showIf: wantsPanel,
      label: (t: EconomyTranslator) => t.settings.rewards.fields.panelDesign(),
      description: (t: EconomyTranslator) => t.settings.rewards.descriptions.panelDesign(),
-     ...savedDesignField(
-      'economyRoleReward',
-      { embed: 'panelEmbed', components: 'panelComponents' },
-      panelAppends,
-     ),
+     ...savedDesignField('economyRoleReward', panelDesignColumns, panelAppends),
     },
     {
      column: 'panelChannel',

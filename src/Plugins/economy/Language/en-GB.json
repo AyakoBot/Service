@@ -54,7 +54,7 @@
   },
   "descriptions": {
    "active": "Turn the currency system on or off for this server.",
-   "frozen": "Pause all earning and spending without losing configuration.",
+   "frozen": "Pause all earning and spending.",
    "currencyName": "The name members will see for this server's currency.",
    "currencyEmote": "The icon shown next to amounts of the currency.",
    "startBalance": "The amount every member begins with.",
@@ -81,11 +81,11 @@
    "profileNick": "The name this bot shows under in this server. Shared with every feature using the same bot. Leave empty to use its default name.",
    "profileAvatar": "A Discord CDN image link for this bot's avatar in this server. Leave empty to remove it.",
    "profileBanner": "A Discord CDN image link for this bot's banner in this server. Leave empty to remove it.",
-   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box always looks empty even once set."
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box stays empty after you set it."
   },
   "rewards": {
    "configTitle": "Economy Role Rewards",
-   "overviewDescription": "Pay a one-off currency bonus the first time a Member qualifies for a Reward. Each Reward pays once per Member, so re-gaining a qualifying Role does not pay again.",
+   "overviewDescription": "Pay a currency bonus the first time a Member qualifies for a Reward.",
    "rowLabel": "Reward {{id}}",
    "rowSummary": "{{role}} · {{price}}",
    "section": "Who qualifies for this Reward, and how much currency it pays out.",
@@ -111,21 +111,21 @@
     "panelDesign": "Panel design"
    },
    "descriptions": {
-    "active": "Whether this Reward is evaluated at all. Turning it off stops any further payouts from it.",
+    "active": "Whether this Reward is evaluated at all.",
     "roles": "Holding any one of these Roles qualifies a Member for this Reward.",
     "denyRoles": "Holding any one of these Roles disqualifies a Member, even if they hold a qualifying Role.",
     "denyUsers": "These Users never qualify for this Reward, even while holding a qualifying Role.",
-    "currency": "How much currency to pay the first time a Member qualifies. Set 0 to pay nothing.",
-    "xpMultiplier": "Multiplies the XP a qualifying Member earns. 1 leaves XP unchanged.",
+    "currency": "How much currency to pay the first time a Member qualifies.",
+    "xpMultiplier": "Multiplies the XP a qualifying Member earns.",
     "payEvery": "Days a Member must hold the Role before each payout. Zero pays only on receive.",
     "repeating": "Keep paying every interval. Turn this off to pay once after the first interval.",
     "recurringAmount": "What the first recurring payout is worth. Later payouts follow the curve.",
     "curve": "How the recurring amount grows with each payout. Flat amounts use Linear.",
-    "curveModifier": "How steep the curve is. Higher climbs faster. The default is 100.",
+    "curveModifier": "How steep the curve is. The default is 100.",
     "buyPrice": "What a Member pays in server currency. Zero means it cannot be bought.",
     "purchaseRoles": "Roles handed to the buyer. Qualifying Roles only decide who may buy.",
     "customRoleReward": "Unlock a Custom-Role Reward when this is bought.",
-    "shopType": "Where Members buy this. Either the Shop command, or a Panel you post yourself.",
+    "shopType": "Where Members buy this.",
     "panelChannel": "Pick a Channel and the Panel is posted there right away. This field clears itself.",
     "panelButtonText": "Label shown on the buy Button.",
     "panelButtonEmote": "Icon shown on the buy Button.",
@@ -145,7 +145,7 @@
    "previewAction": "Curve preview",
    "previewDescription": "See what the next 25 payouts are worth.",
    "previewButton": "Preview",
-   "previewTitle": "Recurring payout — base {{base}}, {{curve}}, strength {{modifier}}",
+   "previewTitle": "Recurring payout: base {{base}}, {{curve}}, strength {{modifier}}",
    "previewNeedsRecurring": "Set a recurring amount and an interval first.",
    "shopSection": "What this Reward costs and what the buyer gets.",
    "options": {
@@ -256,6 +256,7 @@
  "board": {
   "title": "Leaderboard",
   "empty": "No one has earned anything yet.",
+  "private": "This server keeps its leaderboard private.",
   "you": "You are rank {{rank}}"
  },
  "pay": {

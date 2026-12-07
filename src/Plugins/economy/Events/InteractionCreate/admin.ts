@@ -21,7 +21,7 @@ type Handler = (
  sub: Sub,
 ) => Promise<void>;
 
-const boardSize = 10;
+export const boardSize = 10;
 
 const executorOf = (cmd: APIChatInputApplicationCommandInteraction): string =>
  cmd.member?.user.id ?? cmd.user?.id ?? '';

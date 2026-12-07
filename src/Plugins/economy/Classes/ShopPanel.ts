@@ -17,10 +17,11 @@ import {
 import { MessagePayload } from '../../../Classes/abstracts/MessagePayload.js';
 import type Client from '../../../Classes/Client.js';
 import { parseEmojiInput } from '../../../Util/emojiInput.js';
-import { resolveSavedContent } from '../../../Util/savedRef.js';
+import { designRefs, resolveSavedContent } from '../../../Util/savedRef.js';
 import type { ShowIfResult } from '../../settings/SettingsSchema.js';
 import type EconomyPlugin from '../Plugin.js';
 
+import { panelDesignColumns } from './rewardsSchema.js';
 import { EconomyRoute } from './Routes.js';
 
 const styles: Record<ShopButtonStyle, ButtonStyle> = {
@@ -71,10 +72,11 @@ export default class ShopPanel {
    reason: 'Economy shop panel',
   });
 
-  const saved = await resolveSavedContent(this.client, row.guild, {
-   embed: row.panelEmbed,
-   components: row.panelComponents,
-  });
+  const saved = await resolveSavedContent.call(
+   this.client,
+   row.guild,
+   designRefs(row, panelDesignColumns),
+  );
 
   if (saved?.embed) {
    return payload

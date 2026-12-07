@@ -124,6 +124,10 @@ model EconomyRoleReward {
 
  panelEmbed      String? @db.VarChar
  panelComponents String? @db.VarChar
+ panelEmbedId          Decimal?          @db.Decimal
+ panelEmbedDesign      CustomEmbed?      @relation("EconomyRoleRewardPanelEmbed", fields: [panelEmbedId], references: [id], onDelete: Restrict)
+ panelComponentsId     Decimal?          @db.Decimal
+ panelComponentsDesign CustomComponents? @relation("EconomyRoleRewardPanelComponents", fields: [panelComponentsId], references: [id], onDelete: Restrict)
 
  panelButtonText  String?         @db.VarChar
  panelButtonEmote String?         @db.VarChar

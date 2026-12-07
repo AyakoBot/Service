@@ -7,13 +7,15 @@ import {
 } from 'discord-api-types/v10';
 
 import type { ExtractPayload } from '../../../../Types/gateway.js';
-import { EconomyCommand } from '../../Classes/Commands.js';
+import { getSubcommand } from '../../../../Util/interactionOptions.js';
+import { EconomyCommand, LeaderboardSubcommand } from '../../Classes/Commands.js';
 import { EconomyRoute } from '../../Classes/Routes.js';
 import type EconomyPlugin from '../../Plugin.js';
 import { deferEconomy } from '../../Util/respond.js';
 
-import admin, { leaderboard } from './admin.js';
+import admin from './admin.js';
 import balance, { balanceButton } from './balance.js';
+import board from './board.js';
 import curvePreview from './curvePreview.js';
 import shopBuy from './shopBuy.js';
 import pay from './pay.js';
@@ -32,7 +34,7 @@ type ComponentHandler = (
 
 const routes: Partial<Record<EconomyCommand, Handler>> = {
  [EconomyCommand.Balance]: balance,
- [EconomyCommand.Baltop]: leaderboard,
+ [EconomyCommand.Leaderboard]: board,
  [EconomyCommand.Pay]: pay,
  [EconomyCommand.Shop]: shop,
  [EconomyCommand.Economy]: admin,
@@ -67,6 +69,12 @@ export default async function (
 
  const handler = routes[data.data.name as EconomyCommand];
  if (!handler) return;
+ if (
+  data.data.name === EconomyCommand.Leaderboard &&
+  getSubcommand(data)?.name !== LeaderboardSubcommand.Economy
+ ) {
+  return;
+ }
 
  await deferEconomy.call(this, data);
  await handler.call(this, data as APIChatInputApplicationCommandInteraction);
