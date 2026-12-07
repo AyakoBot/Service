@@ -1,13 +1,28 @@
 import { inspect } from 'node:util';
 
 import { RequestHandlerError, type API as CustomAPI } from '@ayako/api';
-import { getPathFromError, logger, type RMessage } from '@ayako/utility';
+import { logger, type RMessage } from '@ayako/utility';
 import type { APIAllowedMentions, CreateMessageOptions } from '@discordjs/core';
 import { MessageFlags } from 'discord-api-types/v10';
-import { scheduleJob, type Job } from 'node-schedule';
+
+import {
+ arm,
+ claim,
+ dataKey,
+ disarm,
+ isArmed,
+ scanDataKeys,
+ setData,
+ stripDataPrefix,
+ stripMarkerPrefix,
+} from '../Util/schedule.js';
 
 import type { MessagePayload } from './abstracts/MessagePayload.js';
 import type Client from './Client.js';
+
+export enum MergeKey {
+ Prefix = 'message-merge:',
+}
 
 type Deferred<T> = {
  promise: Promise<T>;
@@ -15,21 +30,35 @@ type Deferred<T> = {
  reject: (reason?: unknown) => void;
 };
 
-type Entry = {
- job: Job;
- channelId: string;
+type DebugInfo = { origin: string; reason: string };
+
+type Stored = {
  guildId: string | '@me';
- payloads: MessagePayload[];
- deferreds: Deferred<RMessage | undefined>[];
- debugInfo: { origin: string; reason: string }[];
+ bodies: CreateMessageOptions[];
+ debugInfo: DebugInfo[];
 };
+
+type Entry = Stored & {
+ channelId: string;
+ deferreds: Deferred<RMessage | undefined>[];
+ api: CustomAPI | null;
+ persisted: Promise<void>;
+};
+
+const mergeCap = 10;
+const mergeKey = (channelId: string) => `${MergeKey.Prefix}${channelId}`;
 
 export default class SendMessageCache {
  client: typeof Client.prototype;
- private cache: Map<string, Entry> = new Map();
+ private live: Map<string, Entry> = new Map();
 
  constructor(client: typeof Client.prototype) {
   this.client = client;
+  client.cache.on('scheduleExpired', (key: unknown) => {
+   this.onScheduleExpired(String(key)).catch((error) =>
+    logger.error('[SendMessageCache] Failed to flush an expired merge:', error),
+   );
+  });
   logger.debug('[SendMessageCache] Initialized');
  }
 
@@ -43,24 +72,52 @@ export default class SendMessageCache {
   return { promise, resolve, reject };
  };
 
- private isCV2 = (payload: MessagePayload): boolean =>
-  Boolean(payload.flags & MessageFlags.IsComponentsV2);
+ private isCV2 = (body: CreateMessageOptions): boolean =>
+  Boolean((body.flags ?? 0) & MessageFlags.IsComponentsV2);
+
+ private persistable = (payload: MessagePayload): boolean =>
+  !payload.api && !payload.files.length && !!this.client.cache.scheduleDb;
+
+ private serialize = (entry: Entry): string =>
+  JSON.stringify({ guildId: entry.guildId, bodies: entry.bodies, debugInfo: entry.debugInfo });
+
+ private persist = (entry: Entry, write: () => Promise<unknown>) => {
+  entry.persisted = entry.persisted
+   .then(write)
+   .then(() => undefined)
+   .catch((error) =>
+    logger.error('[SendMessageCache] Failed to persist merge for', entry.channelId, error),
+   );
+  return entry.persisted;
+ };
+
+ private flush = async (entry: Entry) => {
+  if (this.live.get(entry.channelId) === entry) this.live.delete(entry.channelId);
+
+  await this.persist(entry, () => disarm.call(this.client, mergeKey(entry.channelId)));
+  await this.send(entry);
+ };
 
  private appendToEntry = async (
   entry: Entry,
-  payload: MessagePayload,
+  body: CreateMessageOptions,
+  debug: DebugInfo,
  ): Promise<RMessage | undefined> => {
   const deferred = this.createDeferred<RMessage | undefined>();
-  entry.payloads.push(payload);
+  entry.bodies.push(body);
   entry.deferreds.push(deferred);
-  entry.debugInfo.push({ origin: payload.origin, reason: payload.reason });
-  logger.silly('[SendMessageCache] Added to existing queue, count:', entry.payloads.length);
+  entry.debugInfo.push(debug);
+  logger.silly('[SendMessageCache] Added to existing queue, count:', entry.bodies.length);
 
-  if (entry.payloads.length >= 10) {
+  if (entry.bodies.length >= mergeCap) {
    logger.debug('[SendMessageCache] Queue full (10), sending immediately');
-   await this.send(entry);
+   await this.flush(entry);
+   return deferred.promise;
   }
 
+  void this.persist(entry, () =>
+   setData.call(this.client, mergeKey(entry.channelId), this.serialize(entry)),
+  );
   return deferred.promise;
  };
 
@@ -78,53 +135,93 @@ export default class SendMessageCache {
 
   logger.silly('[SendMessageCache] Queueing message for channel:', channelId);
 
-  const existing = this.cache.get(channelId);
-  if (existing && this.isCV2(existing.payloads[0]) !== this.isCV2(payload)) {
-   this.cache.delete(channelId);
-   existing.job.cancel();
-   void this.send(existing);
+  const body = payload.getAPIPayload();
+  const debug = { origin: payload.origin, reason: payload.reason };
+  const existing = this.live.get(channelId);
+
+  if (
+   existing &&
+   (this.isCV2(existing.bodies[0]) !== this.isCV2(body) || !this.persistable(payload))
+  ) {
+   void this.flush(existing);
   } else if (existing) {
-   return this.appendToEntry(existing, payload);
+   return this.appendToEntry(existing, body, debug);
   }
 
   const deferred = this.createDeferred<RMessage | undefined>();
   const entry: Entry = {
    channelId,
    guildId,
-   payloads: [payload],
-   job: { cancel: () => undefined } as unknown as Job,
+   bodies: [body],
+   debugInfo: [debug],
    deferreds: [deferred],
-   debugInfo: [{ origin: payload.origin, reason: payload.reason }],
+   api: payload.api,
+   persisted: Promise.resolve(),
   };
 
-  if (payload.content || timeout <= 0) {
-   logger.silly('[SendMessageCache] Immediate send (content or no timeout)');
+  if (payload.content || timeout <= 0 || !this.persistable(payload)) {
+   logger.silly('[SendMessageCache] Immediate send (content, no timeout or unpersistable)');
    await this.send(entry);
    return deferred.promise;
   }
 
-  this.cache.set(channelId, entry);
+  this.live.set(channelId, entry);
   logger.silly('[SendMessageCache] Scheduled send in', timeout, 'ms');
 
-  entry.job = scheduleJob(getPathFromError(new Error()), new Date(Date.now() + timeout), () =>
-   this.send(entry),
+  void this.persist(entry, () =>
+   arm.call(this.client, mergeKey(channelId), this.serialize(entry), timeout / 1000),
   );
 
   return deferred.promise;
  };
 
- private send = async (entry: Entry, trace: Error = new Error()) => {
-  this.cache.delete(entry.channelId);
-  entry.job.cancel();
+ reconcile = async () => {
+  const raws = await scanDataKeys.call(this.client, `${dataKey(MergeKey.Prefix)}*`);
 
-  logger.debug('[SendMessageCache] Sending', entry.payloads.length, 'payloads to', entry.channelId);
+  for (const raw of raws) {
+   const key = stripDataPrefix(raw);
+   if (this.live.has(key.slice(MergeKey.Prefix.length))) continue;
+   if (await isArmed.call(this.client, key)) continue;
+   await this.sendStored(key);
+  }
+ };
+
+ private onScheduleExpired = async (rawKey: string) => {
+  const key = stripMarkerPrefix(rawKey);
+  if (!key.startsWith(MergeKey.Prefix)) return;
+
+  const entry = this.live.get(key.slice(MergeKey.Prefix.length));
+  if (entry) {
+   await this.flush(entry);
+   return;
+  }
+
+  await this.sendStored(key);
+ };
+
+ private sendStored = async (key: string) => {
+  const raw = await claim.call(this.client, key);
+  if (!raw) return;
+
+  const stored = JSON.parse(raw) as Stored;
+  await this.send({
+   ...stored,
+   channelId: key.slice(MergeKey.Prefix.length),
+   deferreds: [],
+   api: null,
+   persisted: Promise.resolve(),
+  });
+ };
+
+ private send = async (entry: Entry, trace: Error = new Error()) => {
+  logger.debug('[SendMessageCache] Sending', entry.bodies.length, 'payloads to', entry.channelId);
 
   let api: CustomAPI | undefined;
 
   try {
-   const payloads = entry.payloads.map((p) => p.getAPIPayload());
+   const payloads = entry.bodies;
    const flags = payloads.reduce((acc, p) => acc | (p.flags ?? 0), 0) || undefined;
-   api = entry.payloads.find((p) => p.api)?.api ?? (await this.client.getAPI(entry.guildId));
+   api = entry.api ?? (await this.client.getAPI(entry.guildId));
 
    const send =
     entry.guildId === '@me'

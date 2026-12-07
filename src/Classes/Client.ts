@@ -13,15 +13,16 @@ import type Plugin from './abstracts/Plugin.js';
 import type { BaseLanguage } from './abstracts/Plugin.js';
 import Database from './Database.js';
 import EmojiRegistry from './EmojiRegistry.js';
-import JobCache from './JobCache.js';
+import MessageDeletes from './MessageDeletes.js';
 import Metrics from './Metrics.js';
 import SendMessageCache from './SendMessageCache.js';
 
 export default class Client {
  isDev = process.argv.includes('--dev');
 
- cache = new Cache(0, 1, true);
- tokenBreaker = new TokenBreaker(this.cache);
+ readonly passive: boolean;
+ cache: Cache;
+ tokenBreaker: TokenBreaker;
  logger: typeof Logger = Logger;
 
  private api = new API(
@@ -36,10 +37,9 @@ export default class Client {
 
  debugGuilds = ['298954459172700181', '669893888856817665', '672546390915940405', '1518697272525979648', '1499475512911859763', '1468552297473904777'];
  debugUsers = ['318453143476371456', '564052925828038658', '669915074458025984', '1463063234343862437'];
- cutoverFeatures = ['Ticketing', 'Info', 'Welcome', 'Economy', 'Custom Roles', 'Component Builder', 'Confessions', 'AFK', 'Bump Reminders', 'Giveaways', 'Verification'];
+ cutoverFeatures = ['Ticketing', 'Info', 'Welcome', 'Economy', 'Custom Roles', 'Component Builder', 'Embed Builder', 'Confessions', 'AFK', 'Bump Reminders', 'Giveaways', 'Verification', 'Suggestions'];
 
  sendMessageCache: SendMessageCache;
- jobCache: typeof JobCache.prototype;
  languageCache: Map<string, string> = new Map();
 
  plugins: Plugin<GatewayDispatchEvents, BaseLanguage>[] = [];
@@ -47,8 +47,14 @@ export default class Client {
  emojis = new EmojiRegistry(this);
  automod = new AutomodQueue(this);
  roleWrites = new RoleWriteQueue(this);
+ messageDeletes: MessageDeletes;
 
- constructor() {
+ constructor(options: { passive?: boolean } = {}) {
+  this.passive = options.passive ?? false;
+  this.cache = new Cache(0, 1, !this.passive);
+  this.tokenBreaker = new TokenBreaker(this.cache);
+  this.messageDeletes = new MessageDeletes(this);
+
   this.logger.log('[Client] Initializing Client...');
   this.logger.debug(
    '[Client] Running in',
@@ -65,7 +71,6 @@ export default class Client {
   this.logger.debug('[Client] Initializing Database...');
   this.db = new Database(this.logger, this.metrics, this.cache);
   this.sendMessageCache = new SendMessageCache(this);
-  this.jobCache = new JobCache();
 
   this.logger.debug('[Client] Registering gateway event handlers...');
   const events = Object.values(GatewayDispatchEvents);
@@ -90,19 +95,20 @@ export default class Client {
   this.logger.log('[Client] Client initialization complete');
  }
 
- registerPlugin = <E extends GatewayDispatchEvents>(
+ registerPlugin<E extends GatewayDispatchEvents>(
   // eslint-disable-next-line @typescript-eslint/naming-convention
   PluginClass: new (client: Client) => Plugin<E, BaseLanguage>,
- ) => {
+ ) {
   const plugin = new PluginClass(this);
 
   const exists = this.plugins.find((p) => p.constructor.name === PluginClass.name);
   if (exists) return;
 
   this.plugins.push(plugin as Plugin<GatewayDispatchEvents, BaseLanguage>);
+  if (!this.passive) plugin.start?.();
   this.logger.debug('[Client] Registered plugin:', plugin.name);
   plugin.registerEvents();
- };
+ }
 
  getLocale = async (guildIdOrLocale: bigint | undefined | null | string) => {
   if (!guildIdOrLocale) return 'en-GB';
@@ -118,15 +124,24 @@ export default class Client {
  getAPI = async (guildId: string) => this.getBaseAPI(guildId);
  getCustomAPI = async (_guildId: string): Promise<CustomAPI | null> => null;
  getBaseAPI = (guildId = 'this should never appear in logs') =>
-  new CustomAPI(
-   (this.isDev ? process.env.DevToken : process.env.Token)!.replace('Bot ', ''),
-   this.logger,
-   this.cache,
-   guildId,
-  );
+  this.apiFor((this.isDev ? process.env.DevToken : process.env.Token)!, guildId);
 
- getTokenAPI = (token: string, guildId = 'register-token-api') =>
-  new CustomAPI(token.replace('Bot ', ''), this.logger, this.cache, guildId);
+ getTokenAPI = (token: string, guildId = 'register-token-api') => this.apiFor(token, guildId);
+
+ private passiveAPIs = new Map<string, CustomAPI>();
+
+ apiFor(token: string, guildId: string): CustomAPI {
+  const bare = token.replace('Bot ', '');
+  if (!this.passive) return new CustomAPI(bare, this.logger, this.cache, guildId);
+
+  const key = `${bare}:${guildId}`;
+  const cached = this.passiveAPIs.get(key);
+  if (cached) return cached;
+
+  const api = new CustomAPI(bare, this.logger, this.cache, guildId);
+  this.passiveAPIs.set(key, api);
+  return api;
+ }
 
  private appIdTokens = buildAppIdTokenMap();
 

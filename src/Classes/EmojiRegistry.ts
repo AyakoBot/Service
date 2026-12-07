@@ -298,6 +298,11 @@ export default class EmojiRegistry {
   const byName = new Map(
    existing.items.filter((emoji) => emoji.name).map((emoji) => [emoji.name as string, emoji]),
   );
+  if (this.client.passive) {
+   this.byApp.set(api.botId, byName);
+   return;
+  }
+
   const assets = await this.readAssets();
 
   for (const [name, image] of assets) {

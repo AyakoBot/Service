@@ -58,7 +58,7 @@ export enum PluginName {
  Welcome = 'welcome',
  RP = 'rp',
  // VoiceHubs = 'voice-hubs',
- // Suggestions = 'suggestions',
+ Suggestions = 'suggestions',
  Giveaways = 'giveaways',
  Reminders = 'reminders',
  Verification = 'verification',
@@ -73,7 +73,7 @@ export enum PluginName {
  // VotePunish = 'votepunish',
  // Roles = 'roles',
  // RoleAutomation = 'role-automation',
- // Boosters = 'boosters',
+ Boosters = 'boosters',
  // Sticky = 'sticky',
  CustomRoles = 'custom-roles',
  // Logging = 'logging',
@@ -144,12 +144,18 @@ export default abstract class Plugin<
 
  onReady?: () => Promise<void>;
 
+ start?: () => void;
+
  onEmojiSyncTokenInvalid?: (token: string) => Promise<void>;
 
  onGuildRemoved?: (guildId: string) => Promise<void>;
 
  constructor(client: Client) {
   this.client = client;
+ }
+
+ get botKey(): string | undefined {
+  return this.pluginBotKey;
  }
 
  getPluginBotToken = (): string | undefined =>
@@ -196,7 +202,9 @@ export default abstract class Plugin<
    }
 
    if (token) {
-    const api = new API(token, this.logger, this.client.cache, guildId);
+    const api = this.client.passive
+     ? this.client.getTokenAPI(token, guildId)
+     : new API(token, this.logger, this.client.cache, guildId);
     const gate = await gateToken(this.client.tokenBreaker, guildId, api.botId, Date.now(), () =>
      checkToken(api, guildId),
     );
