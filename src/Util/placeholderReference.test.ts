@@ -13,8 +13,16 @@ const t = {
  none: () => 'None',
 } as unknown as BaseLang['placeholders'];
 
-const welcome = { name: 'Welcome', placeholders: [MessagePlaceholder.User, MessagePlaceholder.Server] };
-const confessions = { name: 'Confessions', placeholders: [MessagePlaceholder.ServerId] };
+const welcome = {
+ setting: 'welcome',
+ name: 'Welcome',
+ placeholders: [MessagePlaceholder.User, MessagePlaceholder.Server],
+};
+const confessions = {
+ setting: 'confessions',
+ name: 'Confessions',
+ placeholders: [MessagePlaceholder.ServerId],
+};
 
 const client = {
  getBaseAPI: () => ({ botId: 'main' }),

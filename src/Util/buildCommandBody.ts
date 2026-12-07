@@ -11,6 +11,7 @@ import {
  type RESTPostAPIContextMenuApplicationCommandsJSONBody,
 } from '@discordjs/core';
 
+import { PluginName } from '../Classes/abstracts/Plugin.js';
 import type Client from '../Classes/Client.js';
 
 import resolvePluginDependencies from './resolvePluginDependencies.js';
@@ -75,10 +76,13 @@ const buildCommandBody = function (
  | RESTPostAPIContextMenuApplicationCommandsJSONBody
 )[] {
  const selected = only ? resolvePluginDependencies.call(this, only) : this.plugins;
+ const settingsSources = only
+  ? selected.filter((plugin) => plugin === only || plugin.settingName !== PluginName.Settings)
+  : selected;
 
  const standalone = selected.flatMap((plugin) => plugin.getCommands().commands);
 
- const bodies = [buildSettingsCommand(selected), buildModCommand(selected), ...standalone]
+ const bodies = [buildSettingsCommand(settingsSources), buildModCommand(selected), ...standalone]
   .filter((command) => command !== null)
   .map((command) => command.toJSON());
 

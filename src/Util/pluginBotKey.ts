@@ -12,4 +12,5 @@ export enum PluginBotKey {
  BumpReminders = 'BUMP_REMINDERS_TOKEN',
  Giveaways = 'GIVEAWAYS_TOKEN',
  Verification = 'VERIFICATION_TOKEN',
+ Boosters = 'BOOSTERS_TOKEN',
 }

@@ -17,6 +17,10 @@ export enum MessagePlaceholder {
 
  Gif = 'gif',
  Days = 'days',
+ Months = 'months',
+ Streak = 'streak',
+ Boosters = 'boosters',
+ Milestone = 'milestone',
 
  Prize = 'prize',
  Time = 'time',
@@ -26,6 +30,19 @@ export enum MessagePlaceholder {
 
  Confession = 'confession',
  Number = 'number',
+
+ Action = 'action',
+ Text = 'text',
+ Source = 'source',
+ Targets = 'targets',
+ Count = 'count',
+
+ Suggestion = 'suggestion',
+ Upvotes = 'upvotes',
+ Downvotes = 'downvotes',
+ Status = 'status',
+ Reason = 'reason',
+ Tldr = 'tldr',
 }
 
 export const serverPlaceholders = [

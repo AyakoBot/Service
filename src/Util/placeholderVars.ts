@@ -1,3 +1,4 @@
+import type { RUser } from '@ayako/utility';
 import type { APIGuild, APIUser } from 'discord-api-types/v10';
 
 import type Client from '../Classes/Client.js';
@@ -38,11 +39,16 @@ export const serverVars = async function (
  };
 };
 
-export const memberVars = (user: APIUser): PlaceholderVars => ({
+const userAvatar = (user: APIUser | RUser): string =>
+ 'avatar_url' in user
+  ? (user.avatar_url ?? avatarUrl({ id: user.id, avatar: null }))
+  : avatarUrl(user);
+
+export const memberVars = (user: APIUser | RUser): PlaceholderVars => ({
  user: `<@${user.id}>`,
  username: user.username,
  displayname: user.global_name ?? user.username,
  userid: user.id,
- useravatar: avatarUrl(user),
+ useravatar: userAvatar(user),
  usercreated: createdStamp(user.id),
 });

@@ -30,3 +30,8 @@ export const payoutFor = (
 
  return Number.isFinite(scaled) ? Math.max(0, Math.round(scaled)) : Math.round(base);
 };
+
+export const payoutSteps = 25;
+
+export const payoutSeries = (base: number, curve: PayoutCurve, modifier: number): number[] =>
+ Array.from({ length: payoutSteps }, (_, index) => payoutFor(base, curve, modifier, index + 1));

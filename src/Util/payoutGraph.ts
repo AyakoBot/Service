@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PayoutCurve } from '@ayako/database';
 
-import { payoutFor } from './payoutCurve.js';
+import { payoutSeries, payoutSteps } from './payoutCurve.js';
 
 const commonOptions = {
  backgroundColor: 'transparent',
@@ -83,7 +83,6 @@ const chartOpts = {
  height: 500,
 };
 
-const payouts = 25;
 const labelEvery = 5;
 
 export const renderPayoutGraph = async (
@@ -98,7 +97,7 @@ export const renderPayoutGraph = async (
  const nodeCanvas = createCanvas(chartOpts.width, chartOpts.height);
  const chart = echarts.init(nodeCanvas as never, null, chartOpts as never);
 
- const steps = Array.from({ length: payouts }, (_, index) => index + 1);
+ const steps = Array.from({ length: payoutSteps }, (_, index) => index + 1);
 
  const index = Object.values(PayoutCurve).indexOf(selected);
 
@@ -119,7 +118,7 @@ export const renderPayoutGraph = async (
      shadowColor: 'rgba(0,0,0,0.3)',
     },
    },
-   data: steps.map((step) => payoutFor(base, selected, modifier, step)),
+   data: payoutSeries(base, selected, modifier),
   },
  ];
 

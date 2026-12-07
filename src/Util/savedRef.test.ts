@@ -1,13 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { Prisma } from '@ayako/database';
+
+import type Client from '../Classes/Client.js';
 import type { OptionsResolver, RowGuardContext } from '../Plugins/settings/SettingsSchema.js';
 
-import { noSavedDesign, savedDesignField } from './savedRef.js';
+import {
+ designRefs,
+ noSavedDesign,
+ resolveSavedContent,
+ savedDesignField,
+ savedDesignName,
+} from './savedRef.js';
 
 interface Design {
  id: string;
  name: string;
+ embed?: object;
  components?: unknown[];
 }
 
@@ -67,6 +77,13 @@ const field = savedDesignField('welcomeSetting', {
 
 const options = (ctx: RowGuardContext) => (field.options as OptionsResolver)(ctx);
 
+const cleared = {
+ welcomeEmbed: null,
+ welcomeEmbedId: null,
+ welcomeComponents: null,
+ welcomeComponentsId: null,
+};
+
 test('lists None first, then every saved design newest first with its kind', async () => {
  const { ctx } = stub(
   [{ id: '100', name: 'Old card' }, { id: '300', name: 'New card' }],
@@ -93,6 +110,14 @@ test('caps the list at 25 options and says so on None', async () => {
  assert.equal(listed[1]?.value, 'e:1029');
 });
 
+test('names the table and columns it edits', () => {
+ assert.deepEqual(field.savedDesign, {
+  table: 'welcomeSetting',
+  embed: 'welcomeEmbed',
+  components: 'welcomeComponents',
+ });
+});
+
 test('reads back whichever column is set, components first', async () => {
  const { ctx } = stub([{ id: '1', name: 'Card' }], [{ id: '2', name: 'Layout' }]);
  const read = field.virtual!.read;
@@ -103,22 +128,65 @@ test('reads back whichever column is set, components first', async () => {
  assert.equal(await read({ welcomeEmbed: 'Deleted', welcomeComponents: null }, ctx), '');
 });
 
-test('stores the picked name in its column and clears the other', async () => {
- const { ctx, updates } = stub([{ id: '1', name: 'Card' }], [{ id: '2', name: 'Layout' }]);
- const row = { id: 'R1', welcomeEmbed: 'Card', welcomeComponents: null };
+test('reads the id before the name and falls back to the name when the id is null', async () => {
+ const { ctx } = stub(
+  [{ id: '1', name: 'Card' }],
+  [
+   { id: '2', name: 'Layout' },
+   { id: '7', name: 'Big' },
+  ],
+ );
+ const read = field.virtual!.read;
+ const seven = new Prisma.Decimal(7);
 
- assert.deepEqual(await field.virtual!.write('c:2', row, ctx), { ok: true });
+ assert.equal(await read({ welcomeComponents: 'Layout', welcomeComponentsId: seven }, ctx), 'c:7');
+ assert.equal(await read({ welcomeComponents: 'Layout', welcomeComponentsId: null }, ctx), 'c:2');
+ assert.equal(
+  await read({ welcomeEmbed: 'Gone', welcomeEmbedId: new Prisma.Decimal(1) }, ctx),
+  'e:1',
+ );
+});
+
+test('a pick writes its id and name and clears the other kind, None clears all four', async () => {
+ const { ctx, updates } = stub([{ id: '1', name: 'Card' }], [{ id: '7', name: 'Big' }]);
+ const row = { id: 'R1', welcomeEmbed: 'Card', welcomeEmbedId: '1' };
+
+ assert.deepEqual(await field.virtual!.write('c:7', row, ctx), { ok: true });
  assert.deepEqual(await field.virtual!.write(noSavedDesign, row, ctx), { ok: true });
  assert.deepEqual(updates, [
-  { where: { id: 'R1', guild: 'G1' }, data: { welcomeEmbed: null, welcomeComponents: 'Layout' } },
-  { where: { id: 'R1', guild: 'G1' }, data: { welcomeEmbed: null, welcomeComponents: null } },
+  {
+   where: { id: 'R1', guild: 'G1' },
+   data: { ...cleared, welcomeComponents: 'Big', welcomeComponentsId: '7' },
+  },
+  { where: { id: 'R1', guild: 'G1' }, data: cleared },
  ]);
+});
+
+test('picking None after a design was set does not bring it back through the name', async () => {
+ const { ctx, updates } = stub([], [{ id: '7', name: 'Big' }]);
+ const row = { id: 'R1', welcomeComponents: 'Big', welcomeComponentsId: '7' };
+
+ await field.virtual!.write(noSavedDesign, row, ctx);
+ assert.equal(await field.virtual!.read({ ...row, ...updates[0]!.data }, ctx), '');
 });
 
 test('refuses a design that no longer exists and writes nothing', async () => {
  const { ctx, updates } = stub([], []);
 
- assert.deepEqual(await field.virtual!.write('e:9', { id: 'R1' }, ctx), { ok: false, reason: 'Gone' });
+ assert.deepEqual(await field.virtual!.write('e:9', { id: 'R1' }, ctx), {
+  ok: false,
+  reason: 'Gone',
+ });
+ assert.equal(updates.length, 0);
+});
+
+test('refuses a non-numeric design id without querying', async () => {
+ const { ctx, updates } = stub([{ id: 'abc', name: 'Odd' }], []);
+
+ assert.deepEqual(await field.virtual!.write('e:abc', { id: 'R1' }, ctx), {
+  ok: false,
+  reason: 'Gone',
+ });
  assert.equal(updates.length, 0);
 });
 
@@ -150,4 +218,81 @@ test('marks and refuses a components design too large for the spot', async () =>
  });
  assert.deepEqual(await reserved.virtual.write('c:2', { id: 'R1' }, ctx), { ok: true });
  assert.equal(updates.length, 1);
+});
+
+test('names the picked design, or null for None and unknown picks', async () => {
+ const { ctx } = stub([{ id: '1', name: 'Card' }], [{ id: '7', name: 'Big' }]);
+
+ assert.equal(await savedDesignName(ctx, 'c:7'), 'Big');
+ assert.equal(await savedDesignName(ctx, 'e:1'), 'Card');
+ assert.equal(await savedDesignName(ctx, 'e:7'), null);
+ assert.equal(await savedDesignName(ctx, noSavedDesign), null);
+});
+
+test('designRefs turns set ids into strings and keeps missing ids null', () => {
+ const columns = { embed: 'panelEmbed', components: 'panelComponents' };
+ const id = new Prisma.Decimal(1733500000000);
+
+ assert.deepEqual(designRefs({ panelEmbed: 'Card', panelEmbedId: id }, columns), {
+  embed: 'Card',
+  components: null,
+  embedId: '1733500000000',
+  componentsId: null,
+ });
+ assert.deepEqual(designRefs({ panelEmbed: null, panelEmbedId: null }, columns), {
+  embed: null,
+  components: null,
+  embedId: null,
+  componentsId: null,
+ });
+});
+
+test('resolveSavedContent prefers the id over a stale name, else falls back to it', async () => {
+ const big = [{ type: 10, content: 'big' }];
+ const small = [{ type: 10, content: 'small' }];
+ const { ctx } = stub(
+  [{ id: '1', name: 'Card', embed: { title: 'Card' } }],
+  [
+   { id: '7', name: 'Big', components: big },
+   { id: '8', name: 'Small', components: small },
+  ],
+ );
+ const client = ctx.client as unknown as Client;
+ const none = { embed: null, embedId: null, components: null, componentsId: null };
+
+ assert.deepEqual(
+  await resolveSavedContent.call(client, 'G1', { ...none, components: 'Small', componentsId: '7' }),
+  { components: big },
+ );
+ assert.deepEqual(await resolveSavedContent.call(client, 'G1', { ...none, components: 'Small' }), {
+  components: small,
+ });
+ assert.deepEqual(
+  await resolveSavedContent.call(client, 'G1', { ...none, embed: 'Gone', embedId: '1' }),
+  { embed: { title: 'Card' } },
+ );
+ assert.equal(await resolveSavedContent.call(client, 'G1', none), null);
+});
+
+test('resolveSavedContent prefers components when both ids are set and ignores a bad id', async () => {
+ const tree = [{ type: 10, content: 'tree' }];
+ const { ctx } = stub(
+  [{ id: '1', name: 'Card', embed: { title: 'Card' } }],
+  [{ id: '8', name: 'Tree', components: tree }],
+ );
+ const client = ctx.client as unknown as Client;
+ const none = { embed: null, embedId: null, components: null, componentsId: null };
+
+ assert.deepEqual(
+  await resolveSavedContent.call(client, 'G1', { ...none, embedId: '1', componentsId: '8' }),
+  { components: tree },
+ );
+ assert.deepEqual(
+  await resolveSavedContent.call(client, 'G1', { ...none, components: 'Tree', componentsId: 'x' }),
+  { components: tree },
+ );
+ assert.deepEqual(
+  await resolveSavedContent.call(client, 'G1', { ...none, embed: 'Card', embedId: '1 OR 1' }),
+  { embed: { title: 'Card' } },
+ );
 });

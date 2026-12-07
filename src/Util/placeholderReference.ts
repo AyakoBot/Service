@@ -4,6 +4,7 @@ import type { BaseLang } from '../Classes/abstracts/Plugin.js';
 import { renderPlaceholderList, type MessagePlaceholder } from './messagePlaceholders.js';
 
 export interface PlaceholderGroup {
+ setting: string;
  name: string;
  placeholders: MessagePlaceholder[];
 }
@@ -15,6 +16,7 @@ export const placeholderGroups = async function (
 ): Promise<PlaceholderGroup[]> {
  const offering = this.plugins.filter((plugin) => plugin.placeholders?.length);
  const groups = offering.map((plugin) => ({
+  setting: plugin.settingName,
   name: plugin.name,
   placeholders: plugin.placeholders as MessagePlaceholder[],
  }));

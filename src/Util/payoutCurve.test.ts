@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { PayoutCurve } from '@ayako/database';
 
-import { payoutFor } from './payoutCurve.js';
+import { payoutFor, payoutSeries, payoutSteps } from './payoutCurve.js';
 
 const curves = Object.values(PayoutCurve);
 
@@ -49,5 +49,20 @@ describe('payoutFor', () => {
 
  it('grows faster on cubic than on linear', () => {
   assert.ok(payoutFor(50, PayoutCurve.cubic, 100, 5) > payoutFor(50, PayoutCurve.linear, 100, 5));
+ });
+});
+
+describe('payoutSeries', () => {
+ it('lists the payout of every step from the first to the last', () => {
+  assert.equal(payoutSteps, 25);
+
+  curves.forEach((curve) => {
+   const series = payoutSeries(37, curve, 250);
+
+   assert.equal(series.length, payoutSteps);
+   series.forEach((amount, index) => {
+    assert.equal(amount, payoutFor(37, curve, 250, index + 1), `${curve} step ${index + 1}`);
+   });
+  });
  });
 });

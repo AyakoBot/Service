@@ -106,6 +106,13 @@ export interface DataBaseTables {
  giveawayEntryActivity: PrismaTables.GiveawayEntryActivity;
  giveawayPrize: PrismaTables.GiveawayPrize;
  rPSetting: PrismaTables.RPSetting;
+ boosterRoleSettings: PrismaTables.BoosterRoleSettings;
+ boosterRole: PrismaTables.BoosterRole;
+ boostTracker: PrismaTables.BoostTracker;
+ boostMilestone: PrismaTables.BoostMilestone;
+ suggestionSetting: PrismaTables.SuggestionSetting;
+ suggestion: PrismaTables.Suggestion;
+ settingsLogSetting: PrismaTables.SettingsLogSetting;
 }
 
 export type PrismaModelName = keyof Prisma.TypeMap['model'];

@@ -24,7 +24,7 @@ export const childrenOf = (node: CountableComponent): CountableComponent[] | nul
   case ComponentType.ActionRow:
   case ComponentType.Container:
   case ComponentType.Section:
-   return node.components;
+   return Array.isArray(node.components) ? node.components : null;
   default:
    return null;
  }

@@ -33,6 +33,8 @@ const { default: pluginBumpReminders } = await import('./Plugins/bumpReminders/P
 const { default: pluginGiveaways } = await import('./Plugins/giveaways/Plugin.js');
 const { default: pluginVerification } = await import('./Plugins/verification/Plugin.js');
 const { default: pluginRP } = await import('./Plugins/rp/Plugin.js');
+const { default: pluginBoosters } = await import('./Plugins/boosters/Plugin.js');
+const { default: pluginSuggestions } = await import('./Plugins/suggestions/Plugin.js');
 const { default: pluginHelp } = await import('./Plugins/help/Plugin.js');
 
 console.log('+++++++++++++++++ Welcome to Ayako +++++++++++++++++');
@@ -85,6 +87,8 @@ client.registerPlugin(pluginBumpReminders);
 client.registerPlugin(pluginGiveaways);
 client.registerPlugin(pluginVerification);
 client.registerPlugin(pluginRP);
+client.registerPlugin(pluginBoosters);
+client.registerPlugin(pluginSuggestions);
 client.registerPlugin(pluginHelp);
 
 client.plugins.find((p) => p.name === 'Filter Scraper')?.disable();
@@ -96,6 +100,13 @@ logger.log('[Startup] Application emojis synced');
 logger.log('[Startup] Syncing custom bot commands');
 await syncCustomBotCommands.call(client);
 logger.log('[Startup] Custom bot commands synced');
+
+client.messageDeletes
+ .reconcile()
+ .catch((error: Error) => logger.error('[Startup] Scheduled message deletes failed:', error));
+client.sendMessageCache
+ .reconcile()
+ .catch((error: Error) => logger.error('[Startup] Scheduled message merges failed:', error));
 
 client.plugins.forEach((plugin) => {
  plugin.onReady?.().catch((error: Error) => plugin.nonFatalError(error, 'onReady'));

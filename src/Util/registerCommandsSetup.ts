@@ -28,6 +28,8 @@ export default async function registerCommandsSetup(tag: string) {
  const { default: pluginVerification } = await import('../Plugins/verification/Plugin.js');
  const { default: pluginRP } = await import('../Plugins/rp/Plugin.js');
  const { default: pluginWelcome } = await import('../Plugins/welcome/Plugin.js');
+ const { default: pluginBoosters } = await import('../Plugins/boosters/Plugin.js');
+ const { default: pluginSuggestions } = await import('../Plugins/suggestions/Plugin.js');
  const { default: pluginHelp } = await import('../Plugins/help/Plugin.js');
  const { default: buildCommandBody } = await import('./buildCommandBody.js');
 
@@ -50,6 +52,8 @@ export default async function registerCommandsSetup(tag: string) {
  client.registerPlugin(pluginVerification);
  client.registerPlugin(pluginRP);
  client.registerPlugin(pluginWelcome);
+ client.registerPlugin(pluginBoosters);
+ client.registerPlugin(pluginSuggestions);
  client.registerPlugin(pluginHelp);
 
  const pluginName = process.argv
