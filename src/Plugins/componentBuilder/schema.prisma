@@ -16,5 +16,19 @@ model CustomComponents {
  name       String  @default("") @db.VarChar
  components Json?
 
+ welcomeSettingWelcomeComponents        WelcomeSetting[]      @relation("WelcomeSettingWelcomeComponents")
+ welcomeSettingGoodbyeComponents        WelcomeSetting[]      @relation("WelcomeSettingGoodbyeComponents")
+ suggestionSettingComponents            SuggestionSetting[]   @relation("SuggestionSettingComponents")
+ giveawayTemplateComponents             GiveawayTemplate[]    @relation("GiveawayTemplateComponents")
+ verificationSettingPanelComponents     VerificationSetting[] @relation("VerificationSettingPanelComponents")
+ confessionSettingComponents            ConfessionSetting[]   @relation("ConfessionSettingComponents")
+ boosterRoleSettingsNotifComponents     BoosterRoleSettings[] @relation("BoosterRoleSettingsNotifComponents")
+ boosterRoleSettingsReturnComponents    BoosterRoleSettings[] @relation("BoosterRoleSettingsReturnComponents")
+ boosterRoleSettingsMilestoneComponents BoosterRoleSettings[] @relation("BoosterRoleSettingsMilestoneComponents")
+ boosterRoleSettingsLevelComponents     BoosterRoleSettings[] @relation("BoosterRoleSettingsLevelComponents")
+ boosterRoleSettingsDmComponents        BoosterRoleSettings[] @relation("BoosterRoleSettingsDmComponents")
+ rPSettingComponents                    RPSetting[]           @relation("RPSettingComponents")
+ economyRoleRewardPanelComponents       EconomyRoleReward[]   @relation("EconomyRoleRewardPanelComponents")
+
  @@index(guild)
 }

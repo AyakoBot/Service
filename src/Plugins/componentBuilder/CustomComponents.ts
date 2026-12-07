@@ -27,11 +27,7 @@ export default class CustomComponents {
   return client.db.client.customComponents.findUnique({ where: { id } });
  }
 
- static byName(
-  client: Client,
-  guild: string,
-  name: string,
- ): Promise<CustomComponentsRow | null> {
+ static byName(client: Client, guild: string, name: string): Promise<CustomComponentsRow | null> {
   return client.db.client.customComponents.findFirst({ where: { guild, name } });
  }
 
@@ -51,6 +47,13 @@ export default class CustomComponents {
   }
   return client.db.client.customComponents.create({
    data: { id: String(Date.now()), guild, name, components: data },
+  });
+ }
+
+ setComponents(tree: WipTree): Promise<CustomComponentsRow> {
+  return this.client.db.client.customComponents.update({
+   where: this.where,
+   data: { components: decodeMediaPlaceholders(tree) as unknown as Prisma.InputJsonValue },
   });
  }
 

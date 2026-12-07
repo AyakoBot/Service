@@ -6,12 +6,12 @@ import {
 } from 'discord-api-types/v10';
 
 import ephemeralNote from '../../../../Util/ephemeralNote.js';
+import { designIdPattern } from '../../../../Util/savedRef.js';
 import type ComponentBuilderPlugin from '../../Plugin.js';
 import { parseMarker, type BuilderMessageLike } from '../../Util/builderState.js';
 
 type Design = APIMessageTopLevelComponent[];
 
-const designIdPattern = /^\d+$/;
 const previewLookback = 5;
 
 const inBuilderPreview = async function (

@@ -11,6 +11,8 @@ import Plugin, {
 import type Client from '../../Classes/Client.js';
 import { EmoteName } from '../../Classes/EmoteName.js';
 import type { ButtonAction } from '../../Util/buttonActions.js';
+import { designDeleteGuard } from '../../Util/designUsage.js';
+import { SavedDesignKind } from '../../Util/savedRef.js';
 import type { TranslatorType } from '../../Util/translator.js';
 import { EditorType } from '../settings/Plugin.js';
 import {
@@ -159,6 +161,7 @@ export default class ComponentBuilderPlugin extends Plugin<Events, APILanguage> 
     }),
    });
   },
+  canDelete: designDeleteGuard(SavedDesignKind.Components),
   groups: [
    {
     id: ComponentBuilderGroups.Message,

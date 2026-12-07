@@ -12,6 +12,7 @@ import {
  getNode,
  insertNode,
  kindOf,
+ locateTreeError,
  makeButton,
  makeContainer,
  makeRow,
@@ -137,19 +138,14 @@ test('validateTree enforces the c- prefix and uniqueness', () => {
  const badPrefix: WipTree = [makeRow(makeButton('nope', 'x'))];
  assert.equal(validateTree(badPrefix), BuilderErrorCode.CustomIdPrefix);
 
- const duplicate: WipTree = [
-  makeRow(makeButton('c-a', 'x')),
-  makeRow(makeButton('c-a', 'y')),
- ];
+ const duplicate: WipTree = [makeRow(makeButton('c-a', 'x')), makeRow(makeButton('c-a', 'y'))];
  assert.equal(validateTree(duplicate), BuilderErrorCode.CustomIdTaken);
 
  assert.equal(validateTree(sampleTree()), null);
 });
 
 test('validateTree rejects unsupported and malformed components', () => {
- const file: WipTree = [
-  { type: ComponentType.File, file: { url: 'attachment://a.png' } } as never,
- ];
+ const file: WipTree = [{ type: ComponentType.File, file: { url: 'attachment://a.png' } } as never];
  assert.equal(validateTree(file), BuilderErrorCode.UnsupportedComponent);
 
  const badLink: WipTree = [
@@ -236,9 +232,7 @@ test('validateTree rejects style/field mismatches and over-limit values on butto
  const longLabel: WipTree = [makeRow(makeButton('c-a', 'x'.repeat(81)))];
  assert.equal(validateTree(longLabel), BuilderErrorCode.TooLong);
 
- const badMax: WipTree = [
-  makeRow({ ...makeStringSelect('c-s', 'One'), max_values: 26 } as never),
- ];
+ const badMax: WipTree = [makeRow({ ...makeStringSelect('c-s', 'One'), max_values: 26 } as never)];
  assert.equal(validateTree(badMax), BuilderErrorCode.InvalidNumber);
 });
 
@@ -277,7 +271,12 @@ test('adoptImport prefixes foreign ids and leaves c-, bound and link buttons alo
   makeRow(makeButton('36acfad8', 'A')),
   makeRow(makeButton('c-keep', 'B')),
   makeRow(makeButton('economy/balance', 'C')),
-  makeRow({ type: ComponentType.Button, style: ButtonStyle.Link, url: 'https://a.com', label: 'L' }),
+  makeRow({
+   type: ComponentType.Button,
+   style: ButtonStyle.Link,
+   url: 'https://a.com',
+   label: 'L',
+  }),
   makeRow(makeStringSelect('economy/balance', 'One')),
   makeRow(makeButton('x'.repeat(100), 'Long')),
  ];
@@ -297,7 +296,10 @@ test('adoptImport prefixes foreign ids and leaves c-, bound and link buttons alo
  ]);
  assert.equal(adopted.dropped, 0);
  assert.equal(validateTree(adopted.tree, isBound), null);
- assert.equal((tree[0] as { components: { custom_id: string }[] }).components[0]?.custom_id, '36acfad8');
+ assert.equal(
+  (tree[0] as { components: { custom_id: string }[] }).components[0]?.custom_id,
+  '36acfad8',
+ );
 });
 
 test('adoptImport drops files and uploaded gallery images and counts them', () => {
@@ -339,8 +341,67 @@ test('adoptImport refuses an uploaded thumbnail', () => {
   },
  ] as unknown as WipTree;
 
- assert.deepEqual(adoptImport(tree, () => false), {
-  ok: false,
-  error: BuilderErrorCode.AttachmentMedia,
+ assert.deepEqual(
+  adoptImport(tree, () => false),
+  {
+   ok: false,
+   error: BuilderErrorCode.AttachmentMedia,
+  },
+ );
+});
+
+test('locateTreeError names the failing node by its flattenTree path', () => {
+ const section = makeSectionWithButton('b', 'c-go', 'Go');
+ section.components.push(makeText(''));
+ const container = makeContainer('a');
+ container.components.push(makeSeparator(), section);
+ const nested: WipTree = [container];
+ assert.deepEqual(locateTreeError(nested), {
+  code: BuilderErrorCode.EmptyContent,
+  path: '0.2.1',
  });
+ assert.equal(validateTree(nested), BuilderErrorCode.EmptyContent);
+
+ const accessoryContainer = makeContainer('x');
+ accessoryContainer.components.push(makeSectionWithButton('s', 'foo', 'Go'));
+ const accessory: WipTree = [makeText('top'), accessoryContainer];
+ assert.deepEqual(locateTreeError(accessory), {
+  code: BuilderErrorCode.CustomIdPrefix,
+  path: '1.1.a',
+ });
+ assert.equal(
+  locateTreeError(accessory, (id) => id === 'foo'),
+  null,
+ );
+
+ const file: WipTree = [{ type: ComponentType.File } as never];
+ assert.deepEqual(locateTreeError(file), {
+  code: BuilderErrorCode.UnsupportedComponent,
+  path: '0',
+ });
+
+ const over: WipTree = [makeText('a'.repeat(wipTextBudget + 1))];
+ assert.deepEqual(locateTreeError(over), { code: BuilderErrorCode.TooMuchText, path: '' });
+
+ assert.equal(locateTreeError(sampleTree()), null);
+});
+
+test('locateTreeError reports malformed shapes, wrong kinds and taken ids at the node path', () => {
+ assert.deepEqual(locateTreeError([{ type: ComponentType.ActionRow, components: 'x' }] as never), {
+  code: BuilderErrorCode.RowFull,
+  path: '0',
+ });
+
+ const bare = [{ type: ComponentType.Section, components: [makeText('t')] }] as never;
+ assert.deepEqual(locateTreeError(bare), { code: BuilderErrorCode.NotAllowedHere, path: '0' });
+
+ const container = makeContainer('a');
+ container.components.unshift(makeButton('c-x', 'X') as never);
+ assert.deepEqual(locateTreeError([container]), {
+  code: BuilderErrorCode.NotAllowedHere,
+  path: '0.0',
+ });
+
+ const taken: WipTree = [makeRow(makeButton('c-x', 'X')), makeRow(makeButton('c-x', 'Y'))];
+ assert.deepEqual(locateTreeError(taken), { code: BuilderErrorCode.CustomIdTaken, path: '1.0' });
 });

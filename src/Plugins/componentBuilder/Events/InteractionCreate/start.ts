@@ -18,8 +18,10 @@ import {
 } from 'discord-api-types/v10';
 
 import { MessagePayload } from '../../../../Classes/abstracts/MessagePayload.js';
+import type Plugin from '../../../../Classes/abstracts/Plugin.js';
 import { Colors } from '../../../../Types/index.js';
 import { BuilderSite, builderSiteRow } from '../../../../Util/builderLinks.js';
+import { deleteSavedDesign } from '../../../../Util/designUsage.js';
 import { RespondMode } from '../../../../Util/respondMode.js';
 import threadOpenError from '../../../../Util/threadOpenError.js';
 import { buttonEmoji, textEmote } from '../../../settings/Util/settingsEmotes.js';
@@ -264,11 +266,11 @@ export const deleteSaved = async function (
   return;
  }
 
- try {
-  await new CustomComponents(this.client, cmd.guild_id, String(row.id)).remove();
- } catch (error) {
-  this.nonFatalError(error as Error, 'deleteSaved');
-  ephemeralNote.call(this, cmd, (error as Error).message);
+ const refusal = await deleteSavedDesign.call(this as Plugin, cmd.guild_id, row, () =>
+  new CustomComponents(this.client, row.guild, String(row.id)).remove(),
+ );
+ if (refusal) {
+  ephemeralNote.call(this, cmd, refusal);
   return;
  }
 

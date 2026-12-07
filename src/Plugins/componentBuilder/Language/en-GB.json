@@ -161,7 +161,7 @@
  },
  "settings": {
   "configTitle": "Saved Component Messages",
-  "overviewDescription": "Reusable Components-V2 messages - built with the component builder.",
+  "overviewDescription": "Reusable Components-V2 messages built with the component builder.",
   "groups": {
    "message": "Saved Message"
   },

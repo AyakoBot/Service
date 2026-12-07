@@ -62,9 +62,7 @@ export enum BuilderErrorCode {
  AttachmentMedia = 'attachmentMedia',
 }
 
-export type TreeResult =
- | { ok: true; tree: WipTree }
- | { ok: false; error: BuilderErrorCode };
+export type TreeResult = { ok: true; tree: WipTree } | { ok: false; error: BuilderErrorCode };
 
 export const customIdPrefix = 'c-';
 export const textContentLimit = 4000;
@@ -197,8 +195,7 @@ export const stripIds = (tree: WipTree): WipTree => {
 };
 
 export type AdoptResult =
- | { ok: true; tree: WipTree; dropped: number }
- | { ok: false; error: BuilderErrorCode };
+ { ok: true; tree: WipTree; dropped: number } | { ok: false; error: BuilderErrorCode };
 
 const attachmentPrefix = 'attachment://';
 
@@ -295,9 +292,7 @@ export const makeEntitySelect = (
 ): APISelectMenuComponent =>
  ({ type: entitySelectTypes[kind], custom_id: customId }) as APISelectMenuComponent;
 
-export const makeRow = (
- child: APIComponentInMessageActionRow,
-): APIMessageTopLevelComponent => ({
+export const makeRow = (child: APIComponentInMessageActionRow): APIMessageTopLevelComponent => ({
  type: ComponentType.ActionRow,
  components: [child],
 });
@@ -328,10 +323,7 @@ export const makeSectionWithButton = (
  accessory: makeButton(customId, label),
 });
 
-export const makeSectionWithThumbnail = (
- content: string,
- url: string,
-): APISectionComponent => ({
+export const makeSectionWithThumbnail = (content: string, url: string): APISectionComponent => ({
  type: ComponentType.Section,
  components: [makeText(content)],
  accessory: makeThumbnail(url),
@@ -369,8 +361,10 @@ export const insertNode = (
  const kind = kindOf(node);
  if (!kind) return { ok: false, error: BuilderErrorCode.UnsupportedComponent };
 
- if (countComponents(tree) + countComponents([node as APIMessageTopLevelComponent]) >
-  wipComponentLimit) {
+ if (
+  countComponents(tree) + countComponents([node as APIMessageTopLevelComponent]) >
+  wipComponentLimit
+ ) {
   return { ok: false, error: BuilderErrorCode.TooManyComponents };
  }
 
@@ -392,11 +386,7 @@ export const insertNode = (
    if (!containerChildKinds.includes(kind)) {
     return { ok: false, error: BuilderErrorCode.NotAllowedHere };
    }
-   parent.components.splice(
-    index ?? parent.components.length,
-    0,
-    node as APIComponentInContainer,
-   );
+   parent.components.splice(index ?? parent.components.length, 0, node as APIComponentInContainer);
    return { ok: true, tree };
   }
   case ComponentType.ActionRow: {
@@ -420,11 +410,7 @@ export const insertNode = (
    if (parent.components.length >= sectionTextLimit) {
     return { ok: false, error: BuilderErrorCode.SectionFull };
    }
-   parent.components.splice(
-    index ?? parent.components.length,
-    0,
-    node as APITextDisplayComponent,
-   );
+   parent.components.splice(index ?? parent.components.length, 0, node as APITextDisplayComponent);
    return { ok: true, tree };
   }
   default:
@@ -520,9 +506,9 @@ const checkCustomId = (id: unknown, ids: IdScope, bindable: boolean): BuilderErr
 };
 
 const kindOfSafe = (node: unknown): NodeKind | null =>
- (node && typeof node === 'object' && typeof (node as { type?: unknown }).type === 'number'
+ node && typeof node === 'object' && typeof (node as { type?: unknown }).type === 'number'
   ? kindOf(node as WipNode)
-  : null);
+  : null;
 
 const selectKinds = [
  NodeKind.StringSelect,
@@ -534,21 +520,25 @@ const selectKinds = [
 
 const validateOption = (option: APISelectMenuOption): BuilderErrorCode | null => {
  if (!option || typeof option !== 'object') return BuilderErrorCode.UnsupportedComponent;
- if (typeof option.label !== 'string' || !option.label ||
-  typeof option.value !== 'string' || !option.value) {
+ if (
+  typeof option.label !== 'string' ||
+  !option.label ||
+  typeof option.value !== 'string' ||
+  !option.value
+ ) {
   return BuilderErrorCode.EmptyContent;
  }
- if (option.label.length > selectTextLimit || option.value.length > selectTextLimit ||
-  (option.description?.length ?? 0) > selectTextLimit) {
+ if (
+  option.label.length > selectTextLimit ||
+  option.value.length > selectTextLimit ||
+  (option.description?.length ?? 0) > selectTextLimit
+ ) {
   return BuilderErrorCode.TooLong;
  }
  return null;
 };
 
-const validateSelect = (
- node: APISelectMenuComponent,
- ids: IdScope,
-): BuilderErrorCode | null => {
+const validateSelect = (node: APISelectMenuComponent, ids: IdScope): BuilderErrorCode | null => {
  const idError = checkCustomId(node.custom_id, ids, false);
  if (idError) return idError;
 
@@ -556,15 +546,23 @@ const validateSelect = (
 
  const max = node.max_values ?? 1;
  const min = node.min_values ?? 1;
- if (!Number.isInteger(min) || !Number.isInteger(max) ||
-  min < 0 || max < 1 || max > selectOptionLimit) {
+ if (
+  !Number.isInteger(min) ||
+  !Number.isInteger(max) ||
+  min < 0 ||
+  max < 1 ||
+  max > selectOptionLimit
+ ) {
   return BuilderErrorCode.InvalidNumber;
  }
  if (min > max) return BuilderErrorCode.MinOverMax;
 
  if (node.type !== ComponentType.StringSelect) return null;
- if (!Array.isArray(node.options) || !node.options.length ||
-  node.options.length > selectOptionLimit) {
+ if (
+  !Array.isArray(node.options) ||
+  !node.options.length ||
+  node.options.length > selectOptionLimit
+ ) {
   return BuilderErrorCode.SelectOptionCount;
  }
  for (const option of node.options) {
@@ -606,8 +604,7 @@ const validateButton = (
    }
    const labelError = validateButtonLabel(raw.label, raw.emoji);
    if (labelError) return labelError;
-   if (typeof raw.url !== 'string' || raw.url.length > buttonUrlLimit ||
-    !parseHttpUrl(raw.url)) {
+   if (typeof raw.url !== 'string' || raw.url.length > buttonUrlLimit || !parseHttpUrl(raw.url)) {
     return BuilderErrorCode.InvalidUrl;
    }
    return null;
@@ -617,15 +614,44 @@ const validateButton = (
  }
 };
 
-const validateNode = (
- node: WipNode,
- ids: IdScope,
- topLevel: boolean,
-): BuilderErrorCode | null => {
- const kind = kindOfSafe(node);
- if (!kind) return BuilderErrorCode.UnsupportedComponent;
- if (topLevel && !topLevelKinds.includes(kind)) return BuilderErrorCode.NotAllowedHere;
+export interface TreeError {
+ code: BuilderErrorCode;
+ path: string;
+}
 
+interface ChildSlot {
+ node: WipNode;
+ path: string;
+ kinds: NodeKind[] | null;
+}
+
+const accessoryKinds = [NodeKind.Button, NodeKind.Thumbnail];
+
+const childKinds: Partial<Record<ComponentType, NodeKind[]>> = {
+ [ComponentType.Section]: [NodeKind.Text],
+ [ComponentType.Container]: containerChildKinds,
+};
+
+const childSlots = (node: WipNode, path: string): ChildSlot[] => {
+ const kinds = childKinds[node.type] ?? null;
+ const slots = (childrenOf(node) ?? []).map((child, index) => ({
+  node: child,
+  path: `${path}.${index}`,
+  kinds,
+ }));
+ return node.type === ComponentType.Section
+  ? [
+     ...slots,
+     {
+      node: node.accessory,
+      path: node.accessory ? `${path}.${accessorySegment}` : path,
+      kinds: accessoryKinds,
+     },
+    ]
+  : slots;
+};
+
+const nodeError = (node: WipNode, ids: IdScope): BuilderErrorCode | null => {
  switch (node.type) {
   case ComponentType.TextDisplay:
    if (typeof node.content !== 'string' || !node.content) return BuilderErrorCode.EmptyContent;
@@ -639,8 +665,7 @@ const validateNode = (
     ? null
     : BuilderErrorCode.InvalidUrl;
   case ComponentType.MediaGallery: {
-   if (!Array.isArray(node.items) || !node.items.length ||
-    node.items.length > galleryItemLimit) {
+   if (!Array.isArray(node.items) || !node.items.length || node.items.length > galleryItemLimit) {
     return BuilderErrorCode.GalleryItemCount;
    }
    if (node.items.some((item) => (item?.description?.length ?? 0) > mediaAltLimit)) {
@@ -666,69 +691,77 @@ const validateNode = (
    }
    const kinds = node.components.map((child) => kindOfSafe(child));
    if (kinds.every((k) => k === NodeKind.Button)) {
-    if (node.components.length > rowButtonLimit) return BuilderErrorCode.RowFull;
-   } else if (node.components.length !== 1 || !selectKinds.includes(kinds[0] as NodeKind)) {
-    return BuilderErrorCode.RowFull;
+    return node.components.length > rowButtonLimit ? BuilderErrorCode.RowFull : null;
    }
-   for (const child of node.components) {
-    const error = validateNode(child, ids, false);
-    if (error) return error;
-   }
-   return null;
+   return node.components.length !== 1 || !selectKinds.includes(kinds[0] as NodeKind)
+    ? BuilderErrorCode.RowFull
+    : null;
   }
-  case ComponentType.Section: {
-   if (!Array.isArray(node.components) || !node.components.length ||
-    node.components.length > sectionTextLimit) {
-    return BuilderErrorCode.SectionFull;
-   }
-   for (const child of node.components) {
-    if (kindOfSafe(child) !== NodeKind.Text) return BuilderErrorCode.NotAllowedHere;
-    const error = validateNode(child, ids, false);
-    if (error) return error;
-   }
-   const accessoryKind = kindOfSafe(node.accessory);
-   if (accessoryKind !== NodeKind.Button && accessoryKind !== NodeKind.Thumbnail) {
-    return BuilderErrorCode.NotAllowedHere;
-   }
-   return validateNode(node.accessory, ids, false);
-  }
-  case ComponentType.Container: {
-   if (typeof node.accent_color === 'number' &&
-    (node.accent_color < 0 || node.accent_color > 0xffffff)) {
+  case ComponentType.Section:
+   return !Array.isArray(node.components) ||
+    !node.components.length ||
+    node.components.length > sectionTextLimit
+    ? BuilderErrorCode.SectionFull
+    : null;
+  case ComponentType.Container:
+   if (
+    typeof node.accent_color === 'number' &&
+    (node.accent_color < 0 || node.accent_color > 0xffffff)
+   ) {
     return BuilderErrorCode.InvalidColor;
    }
-   if (!Array.isArray(node.components) || !node.components.length) {
-    return BuilderErrorCode.EmptyContent;
-   }
-   for (const child of node.components) {
-    const childKind = kindOfSafe(child);
-    if (!childKind || !containerChildKinds.includes(childKind)) {
-     return BuilderErrorCode.NotAllowedHere;
-    }
-    const error = validateNode(child, ids, false);
-    if (error) return error;
-   }
-   return null;
-  }
+   return !Array.isArray(node.components) || !node.components.length
+    ? BuilderErrorCode.EmptyContent
+    : null;
   default:
    return BuilderErrorCode.UnsupportedComponent;
  }
 };
 
-export const validateTree = (
- tree: WipTree,
- isBound: BoundCheck = unbound,
-): BuilderErrorCode | null => {
- if (countComponents(tree) > wipComponentLimit) return BuilderErrorCode.TooManyComponents;
- if (countText(tree) > wipTextBudget) return BuilderErrorCode.TooMuchText;
+const validateNode = (
+ node: WipNode,
+ ids: IdScope,
+ path: string,
+ topLevel: boolean,
+): TreeError | null => {
+ const kind = kindOfSafe(node);
+ if (!kind) return { code: BuilderErrorCode.UnsupportedComponent, path };
+ if (topLevel && !topLevelKinds.includes(kind)) {
+  return { code: BuilderErrorCode.NotAllowedHere, path };
+ }
 
- const ids: IdScope = { seen: new Set<string>(), isBound };
- for (const node of tree) {
-  const error = validateNode(node, ids, true);
+ const code = nodeError(node, ids);
+ if (code) return { code, path };
+
+ for (const slot of childSlots(node, path)) {
+  const slotKind = kindOfSafe(slot.node);
+  if (slot.kinds && !(slotKind && slot.kinds.includes(slotKind))) {
+   return { code: BuilderErrorCode.NotAllowedHere, path: slot.path };
+  }
+  const error = validateNode(slot.node, ids, slot.path, false);
   if (error) return error;
  }
  return null;
 };
+
+export const locateTreeError = (tree: WipTree, isBound: BoundCheck = unbound): TreeError | null => {
+ if (countComponents(tree) > wipComponentLimit) {
+  return { code: BuilderErrorCode.TooManyComponents, path: '' };
+ }
+ if (countText(tree) > wipTextBudget) return { code: BuilderErrorCode.TooMuchText, path: '' };
+
+ const ids: IdScope = { seen: new Set<string>(), isBound };
+ for (const [index, node] of tree.entries()) {
+  const error = validateNode(node, ids, String(index), true);
+  if (error) return error;
+ }
+ return null;
+};
+
+export const validateTree = (
+ tree: WipTree,
+ isBound: BoundCheck = unbound,
+): BuilderErrorCode | null => locateTreeError(tree, isBound)?.code ?? null;
 
 export const normalizeImport = (parsed: unknown): WipTree | null => {
  if (Array.isArray(parsed)) return parsed as WipTree;
