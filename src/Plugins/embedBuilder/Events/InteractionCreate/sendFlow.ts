@@ -11,6 +11,7 @@ import {
 
 import { MessagePayload } from '../../../../Classes/abstracts/MessagePayload.js';
 import constants from '../../../../Classes/Constants.js';
+import { resolveBotWebhook } from '../../../../Util/botWebhook.js';
 import { findModalValue } from '../../../../Util/findModalValue.js';
 import { messageLinkPattern } from '../../../../Util/messageLink.js';
 import { parseWebhookUrl } from '../../../../Util/parseWebhookUrl.js';
@@ -226,30 +227,6 @@ export const webhookSubmit = async function (
  renderBuilder.call(this, t, view, sendRows.call(this, t, view, SendMode.Webhook)).update(cmd);
 };
 
-const resolveWebhook = async function (
- this: EmbedBuilderPlugin,
- api: API,
- channelId: string,
-): Promise<{ id: string; token: string } | null> {
- const existing = await api.channels.getWebhooks(channelId, {
-  origin: this.name,
-  reason: 'Resolving webhook for embed send',
- });
-
- if (!(existing instanceof RequestHandlerError)) {
-  const own = existing.find((webhook) => webhook.token && webhook.application_id === api.botId);
-  if (own?.token) return { id: own.id, token: own.token };
- }
-
- const created = await api.channels.createWebhook(
-  channelId,
-  { name: constants.standard.botName },
-  { origin: this.name, reason: 'Creating webhook for embed send' },
- );
- if (created instanceof RequestHandlerError || !created.token) return null;
- return { id: created.id, token: created.token };
-};
-
 export const webhookSendTo = async function (
  this: EmbedBuilderPlugin,
  cmd: APIMessageComponentInteraction,
@@ -264,7 +241,7 @@ export const webhookSendTo = async function (
 
  const failed: string[] = [];
  for (const channelId of cmd.data.values) {
-  const webhook = await resolveWebhook.call(this, api, channelId);
+  const webhook = await resolveBotWebhook.call(api, channelId, this.name);
   if (!webhook) {
    failed.push(channelId);
    continue;

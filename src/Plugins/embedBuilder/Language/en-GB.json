@@ -92,7 +92,7 @@
  },
  "settings": {
   "configTitle": "Saved Embeds",
-  "overviewDescription": "Reusable embeds for panels, greetings, and anything else - built with the embed builder.",
+  "overviewDescription": "Reusable embeds for panels, greetings and other messages, built with the embed builder.",
   "groups": {
    "embed": "Saved Embed"
   },
@@ -108,6 +108,7 @@
  "errors": {
   "invalidTimestamp": "I couldn't read that as a time. Try `@time` or `now`, a unix timestamp, a date, or a `<t:…>` tag.",
   "invalidUrl": "That's not a valid URL.",
+  "emptyField": "Every field needs a name and a value.",
   "noFieldSelected": "Select a field first.",
   "invalidJson": "That JSON couldn't be parsed into an embed.",
   "noThread": "I couldn't create a builder thread here - use this in a regular text channel.",

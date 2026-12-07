@@ -16,5 +16,19 @@ model CustomEmbed {
  name  String  @default("") @db.VarChar
  embed Json?
 
+ welcomeSettingWelcomeEmbed        WelcomeSetting[]      @relation("WelcomeSettingWelcomeEmbed")
+ welcomeSettingGoodbyeEmbed        WelcomeSetting[]      @relation("WelcomeSettingGoodbyeEmbed")
+ suggestionSettingEmbed            SuggestionSetting[]   @relation("SuggestionSettingEmbed")
+ giveawayTemplateEmbed             GiveawayTemplate[]    @relation("GiveawayTemplateEmbed")
+ verificationSettingPanelEmbed     VerificationSetting[] @relation("VerificationSettingPanelEmbed")
+ confessionSettingEmbed            ConfessionSetting[]   @relation("ConfessionSettingEmbed")
+ boosterRoleSettingsNotifEmbed     BoosterRoleSettings[] @relation("BoosterRoleSettingsNotifEmbed")
+ boosterRoleSettingsReturnEmbed    BoosterRoleSettings[] @relation("BoosterRoleSettingsReturnEmbed")
+ boosterRoleSettingsMilestoneEmbed BoosterRoleSettings[] @relation("BoosterRoleSettingsMilestoneEmbed")
+ boosterRoleSettingsLevelEmbed     BoosterRoleSettings[] @relation("BoosterRoleSettingsLevelEmbed")
+ boosterRoleSettingsDmEmbed        BoosterRoleSettings[] @relation("BoosterRoleSettingsDmEmbed")
+ rPSettingEmbed                    RPSetting[]           @relation("RPSettingEmbed")
+ economyRoleRewardPanelEmbed       EconomyRoleReward[]   @relation("EconomyRoleRewardPanelEmbed")
+
  @@index(guild)
 }

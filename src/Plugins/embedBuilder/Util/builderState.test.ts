@@ -12,9 +12,11 @@ import {
  getSelectedField,
  getSelectedProperty,
  getWipEmbed,
+ isEmbedShape,
  isSendable,
  parseMarker,
  placeholderUrl,
+ withinEmbedLimits,
  type BuilderMessageLike,
 } from './builderState.js';
 
@@ -43,7 +45,10 @@ test('rejects messages without the builder marker', () => {
 
 test('treats the placeholder embed as empty state', () => {
  const msg: BuilderMessageLike = {
-  embeds: [{ url: buildMarkerUrl({ execId: '1' }) }, { description: 'hint', url: placeholderUrl() }],
+  embeds: [
+   { url: buildMarkerUrl({ execId: '1' }) },
+   { description: 'hint', url: placeholderUrl() },
+  ],
  };
  assert.deepEqual(getWipEmbed(msg), {});
 });
@@ -101,4 +106,58 @@ test('isSendable requires at least one visible property', () => {
  assert.equal(isSendable({ title: 'x' }), true);
  assert.equal(isSendable({ fields: [{ name: 'a', value: 'b' }] }), true);
  assert.equal(isSendable({ footer: { text: 'f' } }), true);
+});
+
+test('withinEmbedLimits enforces the property lengths and field count', () => {
+ assert.equal(withinEmbedLimits({ title: 'x'.repeat(257) }), false);
+ assert.equal(
+  withinEmbedLimits({
+   fields: Array.from({ length: 26 }, () => ({ name: 'a', value: 'b' })),
+  }),
+  false,
+ );
+ assert.equal(
+  withinEmbedLimits({
+   title: 'x'.repeat(256),
+   description: 'd',
+   fields: [{ name: 'a', value: 'b' }],
+  }),
+  true,
+ );
+});
+
+test('isEmbedShape refuses wrongly typed embed parts', () => {
+ for (const embed of [
+  { author: {} },
+  { fields: [{}] },
+  { fields: 'x' },
+  { title: 5 },
+  { color: 'red' },
+  { color: 0x1000000 },
+  { image: { url: 1 } },
+  { footer: { text: 'f', icon_url: 2 } },
+  [],
+  null,
+ ]) {
+  assert.equal(isEmbedShape(embed), false, JSON.stringify(embed));
+ }
+ assert.equal(
+  isEmbedShape({
+   title: 't',
+   color: 0xff0000,
+   author: { name: 'a', icon_url: 'https://a.b/c.png' },
+   fields: [{ name: 'n', value: 'v', inline: true }],
+   image: { url: '{{gif}}' },
+  }),
+  true,
+ );
+});
+
+test('withinEmbedLimits enforces the 6000 character total', () => {
+ const fields = (rest: number) => [
+  { name: 'n', value: 'v'.repeat(1024) },
+  { name: 'n', value: 'v'.repeat(rest) },
+ ];
+ assert.equal(withinEmbedLimits({ description: 'd'.repeat(4096), fields: fields(878) }), true);
+ assert.equal(withinEmbedLimits({ description: 'd'.repeat(4096), fields: fields(879) }), false);
 });

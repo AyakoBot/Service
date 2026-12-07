@@ -30,11 +30,10 @@ import {
  ComponentBuilderCommand,
  ComponentBuilderSubcommand,
 } from '../../../componentBuilder/Classes/Commands.js';
-import { EmbedProperty, fieldLimit, propertyLengths } from '../../Classes/Properties.js';
 import { EmbedBuilderRoute } from '../../Classes/Routes.js';
 import type EmbedBuilderPlugin from '../../Plugin.js';
 import { builderContext, ephemeralNote } from '../../Util/builderContext.js';
-import { parseMarker } from '../../Util/builderState.js';
+import { parseMarker, withinEmbedLimits } from '../../Util/builderState.js';
 import { renderBuilder } from '../../Util/renderBuilder.js';
 
 import { openIntoThread } from './start.js';
@@ -47,18 +46,6 @@ const extractEmbed = (parsed: APIEmbed | APIEmbed[] | APIMessage): APIEmbed => {
  if ('embeds' in parsed && Array.isArray(parsed.embeds)) return parsed.embeds[0] ?? {};
  return parsed as APIEmbed;
 };
-
-const withinLimits = (embed: APIEmbed): boolean =>
- (embed.fields?.length ?? 0) <= fieldLimit &&
- (embed.title?.length ?? 0) <= (propertyLengths[EmbedProperty.Title] ?? Infinity) &&
- (embed.description?.length ?? 0) <= (propertyLengths[EmbedProperty.Description] ?? Infinity) &&
- (embed.author?.name.length ?? 0) <= (propertyLengths[EmbedProperty.AuthorName] ?? Infinity) &&
- (embed.footer?.text.length ?? 0) <= (propertyLengths[EmbedProperty.FooterText] ?? Infinity) &&
- (embed.fields ?? []).every(
-  (field) =>
-   field.name.length <= (propertyLengths[EmbedProperty.FieldName] ?? Infinity) &&
-   field.value.length <= (propertyLengths[EmbedProperty.FieldValue] ?? Infinity),
- );
 
 export const importOpen = async function (
  this: EmbedBuilderPlugin,
@@ -141,7 +128,7 @@ export const importSave = async function (
  try {
   embed = encodeMediaPlaceholders(extractEmbed(parsed as APIEmbed | APIEmbed[] | APIMessage));
   new EmbedBuilder(embed).toJSON();
-  valid = withinLimits(embed);
+  valid = withinEmbedLimits(embed);
  } catch {
   ephemeralNote.call(this, cmd, t.errors.invalidJson());
   return;

@@ -21,6 +21,8 @@ import Plugin, {
 } from '../../Classes/abstracts/Plugin.js';
 import type Client from '../../Classes/Client.js';
 import { EmoteName } from '../../Classes/EmoteName.js';
+import { designDeleteGuard } from '../../Util/designUsage.js';
+import { SavedDesignKind } from '../../Util/savedRef.js';
 import type { TranslatorType } from '../../Util/translator.js';
 import { EditorType } from '../settings/Plugin.js';
 import {
@@ -152,6 +154,7 @@ export default class EmbedBuilderPlugin extends Plugin<Events, APILanguage> {
    const preview = (embed.title || embed.description || '').replace(/\s+/g, ' ').slice(0, 40);
    return t.settings.rowSummary({ state, preview: preview || t.builder.notSet() });
   },
+  canDelete: designDeleteGuard(SavedDesignKind.Embed),
   groups: [
    {
     id: EmbedBuilderGroups.Embed,

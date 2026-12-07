@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import {
  ComponentType,
  type APIActionRowComponent,
@@ -7,7 +8,8 @@ import {
  type APIStringSelectComponent,
 } from 'discord-api-types/v10';
 
-import { EmbedProperty } from '../Classes/Properties.js';
+import parseUrl from '../../../Util/parseHttpUrl.js';
+import { EmbedProperty, fieldLimit, propertyLengths } from '../Classes/Properties.js';
 import { EmbedBuilderRoute } from '../Classes/Routes.js';
 
 import { blank } from './applyProperty.js';
@@ -95,8 +97,7 @@ const findSelect = (
 ): APIStringSelectComponent | null => {
  for (const row of msg.components ?? []) {
   if (row.type !== ComponentType.ActionRow) continue;
-  const rowComponents = (row as APIActionRowComponent<APIComponentInMessageActionRow>)
-   .components;
+  const rowComponents = (row as APIActionRowComponent<APIComponentInMessageActionRow>).components;
   for (const component of rowComponents) {
    if (component.type !== ComponentType.StringSelect) continue;
    if (!component.custom_id.startsWith(route)) continue;
@@ -126,10 +127,111 @@ export const getSelectedProperty = (msg: BuilderMessageLike): EmbedProperty | nu
 export const isSendable = (embed: APIEmbed): boolean =>
  Boolean(
   embed.title ||
-   embed.description ||
-   embed.author?.name ||
-   embed.thumbnail?.url ||
-   embed.image?.url ||
-   embed.footer?.text ||
-   embed.fields?.length,
+  embed.description ||
+  embed.author?.name ||
+  embed.thumbnail?.url ||
+  embed.image?.url ||
+  embed.footer?.text ||
+  embed.fields?.length,
  );
+
+export const embedTextLimit = 6000;
+
+const embedTextLength = (embed: APIEmbed): number =>
+ [
+  embed.title,
+  embed.description,
+  embed.author?.name,
+  embed.footer?.text,
+  ...(embed.fields ?? []).flatMap((field) => [field.name, field.value]),
+ ].reduce((total, text) => total + (text?.length ?? 0), 0);
+
+export const withinEmbedLimits = (embed: APIEmbed): boolean =>
+ embedTextLength(embed) <= embedTextLimit &&
+ (embed.fields?.length ?? 0) <= fieldLimit &&
+ (embed.title?.length ?? 0) <= (propertyLengths[EmbedProperty.Title] ?? Infinity) &&
+ (embed.description?.length ?? 0) <= (propertyLengths[EmbedProperty.Description] ?? Infinity) &&
+ (embed.author?.name.length ?? 0) <= (propertyLengths[EmbedProperty.AuthorName] ?? Infinity) &&
+ (embed.footer?.text.length ?? 0) <= (propertyLengths[EmbedProperty.FooterText] ?? Infinity) &&
+ (embed.fields ?? []).every(
+  (field) =>
+   field.name.length <= (propertyLengths[EmbedProperty.FieldName] ?? Infinity) &&
+   field.value.length <= (propertyLengths[EmbedProperty.FieldValue] ?? Infinity),
+ );
+
+type ShapeCheck = (value: unknown) => boolean;
+
+const isString: ShapeCheck = (value) => typeof value === 'string';
+const isBoolean: ShapeCheck = (value) => typeof value === 'boolean';
+const isColor: ShapeCheck = (value) =>
+ Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 0xffffff;
+
+const optional =
+ (check: ShapeCheck): ShapeCheck =>
+ (value) =>
+  value === undefined || check(value);
+
+const shaped =
+ (shape: Record<string, ShapeCheck>): ShapeCheck =>
+ (value) =>
+  !!value &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  Object.entries(shape).every(([key, check]) => check((value as Record<string, unknown>)[key]));
+
+const media = optional(shaped({ url: isString }));
+
+const embedShape = shaped({
+ title: optional(isString),
+ description: optional(isString),
+ url: optional(isString),
+ timestamp: optional(isString),
+ color: optional(isColor),
+ author: optional(
+  shaped({ name: isString, url: optional(isString), icon_url: optional(isString) }),
+ ),
+ footer: optional(shaped({ text: isString, icon_url: optional(isString) })),
+ image: media,
+ thumbnail: media,
+ fields: optional(
+  (value) =>
+   Array.isArray(value) &&
+   value.every(shaped({ name: isString, value: isString, inline: optional(isBoolean) })),
+ ),
+});
+
+export const isEmbedShape = (value: unknown): value is APIEmbed => embedShape(value);
+
+export const withoutNulls = (value: unknown): unknown => {
+ if (Array.isArray(value)) return value.map(withoutNulls);
+ if (!value || typeof value !== 'object') return value;
+ return Object.fromEntries(
+  Object.entries(value)
+   .filter(([, entry]) => entry !== null)
+   .map(([key, entry]) => [key, withoutNulls(entry)]),
+ );
+};
+
+export enum EmbedProblem {
+ TooLong = 'tooLong',
+ InvalidUrl = 'invalidUrl',
+ EmptyField = 'emptyField',
+}
+
+const urlsOf = (embed: APIEmbed): (string | undefined)[] => [
+ embed.url,
+ embed.author?.url,
+ embed.author?.icon_url,
+ embed.footer?.icon_url,
+ embed.image?.url,
+ embed.thumbnail?.url,
+];
+
+export const embedProblem = (embed: APIEmbed): EmbedProblem | null => {
+ if (!withinEmbedLimits(embed)) return EmbedProblem.TooLong;
+ if (urlsOf(embed).some((url) => url !== undefined && !parseUrl(url))) {
+  return EmbedProblem.InvalidUrl;
+ }
+ if (embed.fields?.some((field) => !field.name || !field.value)) return EmbedProblem.EmptyField;
+ return null;
+};
