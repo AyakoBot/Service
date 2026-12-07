@@ -1,15 +1,34 @@
-import { GatewayDispatchEvents, PermissionFlagsBits } from '@discordjs/core';
+import type { SettingsLogSetting } from '@ayako/database';
+import { SlashCommandSubcommandBuilder } from '@discordjs/builders';
+import { ChannelType, GatewayDispatchEvents, PermissionFlagsBits } from '@discordjs/core';
 
-import Plugin, { PluginName } from '../../Classes/abstracts/Plugin.js';
+import Plugin, {
+ PluginName,
+ SettingsCategory,
+ type BaseLang,
+} from '../../Classes/abstracts/Plugin.js';
 import type Client from '../../Classes/Client.js';
+import type { TranslatorType } from '../../Util/translator.js';
 
+import { EditorType } from './EditorType.js';
 import interactionCreate from './Events/InteractionCreate/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
-import type { ResolvedSchema, SettingsDelegate } from './SettingsSchema.js';
+import {
+ assertSchemaValid,
+ type ResolvedSchema,
+ type SettingsDelegate,
+ type SettingsSchemaDef,
+} from './SettingsSchema.js';
+import { startSettingsBridge } from './Util/bridge.js';
 import cutoverGate from './Util/cutoverGate.js';
 
 type Events = GatewayDispatchEvents.InteractionCreate;
 type APILanguage = typeof en;
+type SettingsTranslator = TranslatorType<APILanguage> & { base: BaseLang };
+
+enum SettingsLogGroup {
+ Log = 'log',
+}
 
 export default class SettingsPlugin extends Plugin<Events, APILanguage> {
  name = 'Settings';
@@ -38,18 +57,59 @@ export default class SettingsPlugin extends Plugin<Events, APILanguage> {
 
  constructor(client: Client) {
   super(client);
+
+  assertSchemaValid(this.settingsSchema);
  }
+
+ onReady = async () => {
+  await startSettingsBridge.call(this);
+ };
 
  getCommands = () => ({
   commands: [],
-  settings: [],
+  settings: [
+   {
+    category: SettingsCategory.Logging,
+    commands: [
+     new SlashCommandSubcommandBuilder()
+      .setName(PluginName.Settings)
+      .setDescription('Pick the channel that logs Dashboard design sends and edits'),
+    ],
+   },
+  ],
  });
+
+ settingsSchema: SettingsSchemaDef = {
+  table: 'settingsLogSetting',
+  rowKey: 'id',
+  multiRow: false,
+  title: (t: SettingsTranslator) => t.logSettings.name(),
+  overviewDescription: (t: SettingsTranslator) => t.logSettings.desc(),
+  rowLabel: (t: SettingsTranslator) => t.logSettings.name(),
+  groups: [
+   {
+    id: SettingsLogGroup.Log,
+    label: (t: SettingsTranslator) => t.logSettings.name(),
+    fields: [
+     {
+      column: 'channel',
+      editor: EditorType.Channel,
+      channelTypes: [ChannelType.GuildText],
+      label: (t: SettingsTranslator) => t.logSettings.channel.name(),
+      description: (t: SettingsTranslator) => t.logSettings.channel.desc(),
+     },
+    ],
+   },
+  ],
+ } satisfies SettingsSchemaDef<SettingsLogSetting, SettingsTranslator>;
 
  resolveSchema = (settingName: string): ResolvedSchema | null => {
   const plugin = this.client.plugins.find((p) => p.settingName === settingName);
   if (plugin?.settingsSchema) return { plugin, schema: plugin.settingsSchema };
 
-  const owner = this.client.plugins.find((p) => p.extraSchemas?.[settingName]);
+  const owner = this.client.plugins.find(
+   (p) => !!p.extraSchemas && Object.hasOwn(p.extraSchemas, settingName),
+  );
   const schema = owner?.extraSchemas?.[settingName];
   if (!owner || !schema) return null;
 

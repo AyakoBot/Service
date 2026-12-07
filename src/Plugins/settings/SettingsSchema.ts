@@ -6,6 +6,7 @@ import type Client from '../../Classes/Client.js';
 import type { EmoteName } from '../../Classes/EmoteName.js';
 import type { TableName } from '../../Types/prisma.js';
 import type { CommandMention } from '../../Util/commandMention.js';
+import type { SavedDesignRef } from '../../Util/savedRef.js';
 import type { TranslatorType } from '../../Util/translator.js';
 
 import type { EditorType } from './EditorType.js';
@@ -27,6 +28,7 @@ export interface TransformContext {
  plugin: Plugin;
  guildId: string;
  rowId: string;
+ dryRun?: boolean;
 }
 
 export type TransformResult = { value: unknown } | { error: string };
@@ -68,6 +70,7 @@ export interface SettingsFieldHelp {
 export interface SettingsField<Row = Record<string, unknown>> {
  column: keyof Row & string;
  virtual?: SettingsFieldVirtual<Row>;
+ savedDesign?: SavedDesignRef;
  editor: EditorType;
  emote?: EmoteName;
  label: string;
@@ -175,6 +178,7 @@ export interface SettingsSchema<Row = Record<string, unknown>> {
 export interface SettingsFieldDef<Row = Record<string, unknown>, T = DefaultTranslator> {
  column: keyof Row & string;
  virtual?: SettingsFieldVirtual<Row>;
+ savedDesign?: SavedDesignRef;
  editor: EditorType;
  emote?: EmoteName;
  label(t: T): string;

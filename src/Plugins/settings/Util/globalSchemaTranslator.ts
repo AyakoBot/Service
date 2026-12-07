@@ -71,6 +71,7 @@ export const globalSchemaTranslator = (
     transform: f.transform,
     help: f.help && { label: f.help.label(t), text: f.help.text(t) },
     virtual: f.virtual,
+    savedDesign: f.savedDesign,
    })),
   })),
   guide: def.guide

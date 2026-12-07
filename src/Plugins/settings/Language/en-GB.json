@@ -3,7 +3,7 @@
   "manageGuildRequired": "You need the `Manage Server` Permission to edit Settings.",
   "overviewTitle": "Configured Systems",
   "create": "Create new",
-  "overviewEmpty": "No Systems yet - create one to get started.",
+  "overviewEmpty": "No Systems yet.",
   "validationFailed": "{{field}}: {{reason}}",
   "valueRequired": "This setting needs a value.",
   "enabled": "Enabled",
@@ -17,9 +17,9 @@
   "incomplete": "⚠",
   "activateBlocked": "Set {{fields}} before you turn this on.",
   "deleteTitle": "Delete \"{{label}}\"?",
-  "deleteWarning": "This permanently removes this configuration. It can't be undone.",
+  "deleteWarning": "This permanently removes this configuration.",
   "confirmDelete": "Delete permanently",
-  "noOptions": "There is nothing to pick here yet. Set one up first, then come back.",
+  "noOptions": "There is nothing to pick here yet. Set one up first.",
   "overviewPage": "Page {{current}} of {{total}}",
   "activateSelected": "Activate selected…",
   "activatedCount": "Activated {{count}}.",
@@ -27,7 +27,7 @@
  },
  "guide": {
   "progress": "{{done}}/{{total}} required steps done",
-  "complete": "All steps complete - you're good to go!",
+  "complete": "All steps complete.",
   "open": "Open",
   "set": "Set up",
   "review": "Review",
@@ -38,5 +38,17 @@
   "yes": "Yes",
   "no": "No, skip",
   "optional": "optional"
+ },
+ "log": {
+  "sent": "{{user}} sent a design ({{feature}}) to {{channel}}: {{link}}",
+  "edited": "{{user}} edited a design ({{feature}}) in {{channel}}: {{link}}"
+ },
+ "logSettings": {
+  "name": "Settings log",
+  "desc": "Records each design sent or edited from the Dashboard.",
+  "channel": {
+   "name": "Log channel",
+   "desc": "Where the records are posted."
+  }
  }
 }

@@ -30,3 +30,11 @@ model GuildSetting {
  @@id([guildId])
  @@index([guildId])
 }
+
+model SettingsLogSetting {
+ id      String  @id @db.VarChar
+ guild   String  @db.VarChar
+ channel String? @db.VarChar
+
+ @@index([guild])
+}
