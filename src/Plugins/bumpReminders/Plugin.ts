@@ -99,8 +99,11 @@ export default class BumpRemindersPlugin extends Plugin<Events, BumpRemindersLan
   this.client.cache.on('scheduleExpired', (key: unknown) =>
    this.bumps.onScheduleExpired(String(key)),
   );
-  this.bumps.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
  }
+
+ start = () => {
+  this.bumps.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
+ };
 
  onGuildRemoved = async (guildId: string) => {
   await this.client.db.client.bumpReminderSetting.deleteMany({ where: { guild: guildId } });

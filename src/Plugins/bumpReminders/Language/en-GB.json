@@ -37,7 +37,7 @@
   "descriptions": {
    "active": "Whether this bump reminder is enabled",
    "name": "Shown in the reminder heading. Defaults to a generic label",
-   "template": "Fills in a known bump bot's settings for you. You can edit everything afterwards.",
+   "template": "Fills in a known bump bot's settings.",
    "botId": "The bot whose message counts as a successful bump",
    "cooldownSeconds": "How long until the server can be bumped again, e.g. `2h` or `3h 50m`",
    "commandName": "The command people should run, without the slash (e.g. `bump`)",
