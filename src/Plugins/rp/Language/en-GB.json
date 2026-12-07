@@ -1,0 +1,634 @@
+{
+ "interactions": {
+  "awoo": {
+   "counted": "awoo'd at",
+   "self": "{{author}} Awoo!!",
+   "noOne": "{{author}} Awoo!!",
+   "others": "{{author}} awoo's at {{targets}}",
+   "buttons": { "pat": "Pat them!", "awoo": "Awoo together!" }
+  },
+  "angry": {
+   "counted": "grumbled at",
+   "self": "{{author}} Grrr!",
+   "noOne": "{{author}} Grrr!",
+   "others": "{{author}} is angry at {{targets}} >:(",
+   "buttons": { "cry": "Cry ;-;", "run": "Run away!" }
+  },
+  "ayaya": {
+   "counted": "ayaya'd at",
+   "self": "{{author}} Ayaya!!",
+   "noOne": "{{author}} Ayaya!!",
+   "others": "{{author}} ayaya's at {{targets}}"
+  },
+  "baka": {
+   "counted": "called a baka",
+   "self": "{{author}} thinks they themself are a Baka??",
+   "noOne": "{{author}} thinks everyone in Chat is a Baka!",
+   "one": "{{author}} thinks {{targets}} is a Baka!",
+   "many": "{{author}} thinks {{targets}} are Bakas!",
+   "buttons": { "bonk": "Bonk them!" }
+  },
+  "bath": {
+   "counted": "bathed with",
+   "self": "{{author}} bathes themself, they are so clean",
+   "noOne": "{{author}} is bathing and blowing bubbles 🫧",
+   "others": "{{author}} bathes with {{targets}}",
+   "request": "{{author}} wants to bathe with you!",
+   "buttons": { "bath": "Bathe together~", "pat": "Pat them", "bonk": "Bonk them" }
+  },
+  "blush": {
+   "counted": "blushed at",
+   "self": "{{author}} blushes because of their own actions, what a sub~",
+   "noOne": "{{author}} blushes",
+   "others": "{{author}} blushes at {{targets}}",
+   "buttons": {
+    "pat": "Pat them!",
+    "tickle": "Tickle fight!",
+    "kiss": "Kiss them!",
+    "boop": "Boop the hekk outta em"
+   }
+  },
+  "bonk": {
+   "counted": "bonked",
+   "self": "{{author}} bonks themself, at least I didn't have to do it",
+   "others": "{{author}} bonks {{targets}}",
+   "buttons": { "bonk": "Bonk them! >:(", "cry": "Cry ;-;" }
+  },
+  "bored": {
+   "self": "{{author}} is bored",
+   "noOne": "{{author}} is bored",
+   "others": "{{author}} is bored because of {{targets}}",
+   "buttons": { "bonk": "Bonk them!", "tickle": "Tickle fight!" }
+  },
+  "comfy": {
+   "counted": "snuggled up to",
+   "self": "{{author}} is comfy",
+   "noOne": "{{author}} is comfy",
+   "others": "{{author}} makes themself comfy with {{targets}}",
+   "request": "{{author}} wants to get comfy with you!",
+   "buttons": { "cuddle": "Cuddle together", "pat": "Pat them" }
+  },
+  "cry": {
+   "counted": "cried at",
+   "self": "{{author}} cries at themself, how sad",
+   "noOne": "{{author}} cries 😢",
+   "others": "{{author}} cries at {{targets}}",
+   "buttons": { "pat": "Pat them", "comfort": "Comfort them", "hold": "Hold them" }
+  },
+  "cuddle": {
+   "counted": "cuddled",
+   "self": "{{author}} cuddles themself, how does that even work",
+   "others": "{{author}} cuddles with {{targets}}",
+   "request": "{{author}} wants to cuddle with you!",
+   "buttons": { "cuddle": "Cuddle them", "pat": "Pat them" }
+  },
+  "dance": {
+   "counted": "danced with",
+   "self": "{{author}} dances with themself, be proud of who you are!",
+   "noOne": "{{author}} dances",
+   "others": "{{author}} dances with {{targets}}",
+   "request": "{{author}} wants to dance with you!",
+   "buttons": { "dance": "Dance together~", "pat": "Pat them" }
+  },
+  "facepalm": {
+   "counted": "facepalmed at",
+   "self": "{{author}} facepalms at their own actions, how unexpected",
+   "noOne": "{{author}} facepalms",
+   "others": "{{author}} facepalms at {{targets}}"
+  },
+  "feed": {
+   "self": "{{author}} feeds themself, wait.. isn't that just eating?",
+   "others": "{{author}} feeds {{targets}}"
+  },
+  "fluff": {
+   "counted": "fluffed",
+   "self": "{{author}} fluffs their tail, how cute~",
+   "one": "{{author}} fluffs {{targets}} tail",
+   "many": "{{author}} fluffs {{targets}} tails",
+   "buttons": { "wag": "Embrace the fluffs~", "lurk": "Hide away >~>" }
+  },
+  "floof": {
+   "self": "{{author}} floofs their tail, how cute~",
+   "one": "{{author}} floofs {{targets}} tail",
+   "many": "{{author}} floofs {{targets}} tails",
+   "buttons": { "wag": "Embrace the floofs~", "lurk": "Hide away >~>" }
+  },
+  "handshake": {
+   "counted": "given a handshake",
+   "self": "{{author}} shakes themself, wait what",
+   "one": "{{author}} shakes {{targets}} 's hand",
+   "many": "{{author}} shakes hands {{targets}} 's hand",
+   "request": "{{author}} wants to shake your hand!",
+   "buttons": { "handshake": "🤝" }
+  },
+  "happy": {
+   "counted": "appreciated",
+   "self": "{{author}} appreciates themselves, that's nice",
+   "noOne": "{{author}} is happy",
+   "others": "{{author}} appreciates {{targets}}",
+   "buttons": { "pat": "Pat them!", "hug": "Hug them!" }
+  },
+  "highfive": {
+   "counted": "high-fived",
+   "self": "{{author}} highfives themself, someone left them hanging >~>",
+   "others": "{{author}} highfives {{targets}}",
+   "request": "{{author}} holds their hand up, waiting for a high-five!",
+   "buttons": { "highfive": "High-five!" }
+  },
+  "holdhands": {
+   "counted": "held hands with",
+   "self": "{{author}} holds their own hand, try holding someone else's next time",
+   "others": "{{author}} holds hands with {{targets}}",
+   "request": "{{author}} wants to hold your hand!",
+   "buttons": { "holdhands": "Hold Hands~!" }
+  },
+  "handhold": {
+   "self": "{{author}} holds their own hand, try holding someone else's next time",
+   "others": "{{author}} holds hands with {{targets}}",
+   "request": "{{author}} wants to hold your hand!",
+   "buttons": { "holdhands": "Hold Hands~!" }
+  },
+  "comfort": {
+   "self": "{{author}} shhh, It's alright. Everything will be fine",
+   "others": "{{author}} comforts {{targets}}",
+   "buttons": { "cry": "Indulge in snugs", "snuggle": "Snuggle together" }
+  },
+  "hold": {
+   "self": "{{author}} holds themself very very tight. They are so lonely",
+   "others": "{{author}} holds {{targets}} very tight",
+   "buttons": { "cry": "Indulge~", "nuzzle": "Nuzzle together" }
+  },
+  "hug": {
+   "counted": "hugged",
+   "self": "{{author}} hugs themself, that looks quite sad...",
+   "others": "{{author}} hugs {{targets}}",
+   "buttons": { "hug": "Hug back!" }
+  },
+  "kidnap": {
+   "counted": "kidnapped",
+   "self": "{{author}} kidnaps themself, I don't think it works that way",
+   "others": "{{author}} kidnaps {{targets}}",
+   "buttons": { "happy": "Be stolen c:", "run": "Run away!" }
+  },
+  "kith": {
+   "self": "{{author}} kithes themself, they are in great danger.",
+   "others": "{{author}} kithes with {{targets}}",
+   "request": "{{author}} wants to kith you~! >~<",
+   "buttons": { "kith": "Kith~", "bonk": "Bonk em" }
+  },
+  "pash": {
+   "self": "{{author}} pashes themself, classic aussie",
+   "others": "{{author}} pashes with {{targets}}",
+   "request": "{{author}} wants to pash you~! >~<",
+   "buttons": { "pash": "Pash~", "bonk": "Bonk em" }
+  },
+  "smooch": {
+   "self": "{{author}} smooches themself, please get help",
+   "others": "{{author}} smooches with {{targets}}",
+   "request": "{{author}} wants to smooch you~! >~<",
+   "buttons": { "smooch": "Smooch~", "bonk": "Bonk em" }
+  },
+  "kiss": {
+   "counted": "kissed",
+   "self": "{{author}} kisses themself, how do you even do that??",
+   "others": "{{author}} kisses with {{targets}}",
+   "request": "{{author}} wants to kiss you~! >~<",
+   "buttons": { "kiss": "Kiss~!", "bonk": "Bonk em" }
+  },
+  "mwah": {
+   "self": "{{author}} kisses themself, how do you even do that??",
+   "others": "{{author}} kisses with {{targets}}",
+   "request": "{{author}} wants to mwah you~! >~<",
+   "buttons": { "mwah": "Mwah them~", "bonk": "Bonk em" }
+  },
+  "laugh": {
+   "counted": "laughed at",
+   "self": "{{author}} laughs at themself, something must be funny",
+   "noOne": "{{author}} laughs",
+   "others": "{{author}} laughs at {{targets}}",
+   "buttons": { "peck": "Peck them", "bonk": "Bonk em" }
+  },
+  "lay": {
+   "counted": "laid down with",
+   "self": "{{author}} is laying around",
+   "noOne": "{{author}} is laying around",
+   "others": "{{author}} lays with {{targets}}",
+   "buttons": { "fluff": "Fluff em good~", "cuddle": "Cuddle them ^-^", "pat": "Pat them :3c" }
+  },
+  "lick": {
+   "counted": "licked",
+   "self": "{{author}} licks themself, at least you don't need a shower now, I guess...",
+   "others": "{{author}} licks {{targets}}",
+   "buttons": { "lick": "Lick back!", "bonk": "Bonk them", "blush": "Blush #~#" }
+  },
+  "pickup": {
+   "self": "{{author}} picks themself up, but how..?",
+   "others": "{{author}} picks {{targets}} up",
+   "buttons": { "happy": "Enjoy getting carried around~", "bonk": "Bonk them!" }
+  },
+  "lift": {
+   "counted": "lifted up",
+   "self": "{{author}} lifts themself up, how the hecc???",
+   "others": "{{author}} lifts {{targets}} up",
+   "buttons": { "happy": "Enjoy getting carried around~", "bonk": "Bonk them!" }
+  },
+  "lurk": {
+   "self": "{{author}} lurks in Chat 👀",
+   "noOne": "{{author}} lurks in Chat 👀",
+   "others": "{{author}} lurks at {{targets}}",
+   "buttons": { "pat": "Pat them", "hug": "Hug them" }
+  },
+  "nam": {
+   "self": "{{author}} get nammed on, I guess",
+   "others": "{{author}} nams on {{targets}}",
+   "buttons": { "nam": "Nam back!" }
+  },
+  "nom": {
+   "counted": "nommed on",
+   "self": "{{author}} noms on themself. I mean if you have no one else to nom, why not?",
+   "others": "{{author}} noms on {{targets}}",
+   "buttons": { "nom": "Nom back!" }
+  },
+  "nuzzle": {
+   "self": "{{author}} nuzzles into themself, probably to find out if they should take a shower",
+   "others": "{{author}} lets {{targets}} nuzzle into them",
+   "request": "{{author}} wants to nuzzle into you!",
+   "buttons": { "nuzzle": "Nuzzle together~", "bonk": "Bonk òwó" }
+  },
+  "mew": {
+   "self": "{{author}} Mew =^_^=",
+   "noOne": "{{author}} Mew =^_^=",
+   "others": "{{author}} mews at {{targets}} =^_^=",
+   "buttons": { "mew": "Mew back~", "pat": "Pat them!" }
+  },
+  "nya": {
+   "self": "{{author}} Nya~ :3",
+   "noOne": "{{author}} Nya~ :3",
+   "others": "{{author}} nyas at {{targets}} :3",
+   "buttons": { "pat": "Pat them!", "woof": "Woof!", "nya": "Nya back~ =w=" }
+  },
+  "pet": {
+   "self": "{{author}} pats themself, what an odd thing to do",
+   "others": "{{author}} pats {{targets}}",
+   "buttons": { "blush": "Blush~ #~#", "happy": "Enjoy the pats <3", "pout": "Pout >~>" }
+  },
+  "pat": {
+   "counted": "patted",
+   "self": "{{author}} pats themself, what an odd thing to do",
+   "others": "{{author}} pats {{targets}}",
+   "buttons": { "blush": "Blush~ #~#", "happy": "Enjoy the pats <3", "pout": "Pout >~>" }
+  },
+  "peck": {
+   "counted": "pecked",
+   "self": "{{author}} pecks themself, you physically can't do that...",
+   "others": "{{author}} pecks {{targets}}",
+   "buttons": { "blush": "Blush~ #~#", "peck": "Peck back!" }
+  },
+  "peek": {
+   "self": "{{author}} peeks into Chat 👀",
+   "noOne": "{{author}} peeks into Chat 👀",
+   "others": "{{author}} peeks at {{targets}}",
+   "buttons": { "pat": "Pat them", "lurk": "Lurk together ^-^" }
+  },
+  "boop": {
+   "self": "{{author}} boops themself, how cute",
+   "others": "{{author}} boops {{targets}}",
+   "buttons": { "pat": "Pat them", "nom": "Nom their finger >;3" }
+  },
+  "poke": {
+   "counted": "poked",
+   "self": "{{author}} pokes themself, how cute",
+   "others": "{{author}} pokes {{targets}}",
+   "buttons": { "pat": "Pat them", "kiss": "Kiss them~", "hug": "Hug them" }
+  },
+  "pout": {
+   "counted": "pouted at",
+   "self": "{{author}} pouts at themself, guess they shouldn't have said that",
+   "noOne": "{{author}} pouts *Hmpf!*",
+   "others": "{{author}} pouts at {{targets}}",
+   "buttons": { "pat": "Pat them" }
+  },
+  "quack": {
+   "counted": "quacked at",
+   "self": "{{author}} quacks around",
+   "noOne": "{{author}} **QUACK!!**",
+   "others": "{{author}} quacks at {{targets}}",
+   "buttons": { "pat": "Pat them", "quack": "Quack back!" }
+  },
+  "run": {
+   "counted": "run away from",
+   "self": "{{author}} runs from themself, how did they get here?",
+   "noOne": "{{author}} runs from Chat",
+   "others": "{{author}} runs from {{targets}}"
+  },
+  "scream": {
+   "counted": "screamed at",
+   "self": "{{author}} screams at themself, they should get some help",
+   "noOne": "{{author}} screams.. just screams...",
+   "others": "{{author}} screams at {{targets}}",
+   "buttons": { "shake": "Shake em back to reality" }
+  },
+  "shake": {
+   "counted": "shaken",
+   "self": "{{author}} is shaking. They must be cold.. or on caffeine",
+   "others": "{{author}} shakes {{targets}}",
+   "buttons": { "scream": "SCREAM °O°", "cry": "Cry ;-;" }
+  },
+  "shrug": {
+   "counted": "shrugged at",
+   "self": "{{author}} shrugs at themself? Weird",
+   "noOne": "{{author}} shrugs",
+   "others": "{{author}} shrugs at {{targets}}"
+  },
+  "sleep": {
+   "counted": "slept next to",
+   "self": "{{author}} sleeps alone tonight >~>",
+   "noOne": "{{author}} sleeps",
+   "others": "{{author}} sleeps with {{targets}}",
+   "request": "{{author}} wants to sleep together with you!",
+   "buttons": { "sleep": "Sleep together~", "nope": "Nope away" }
+  },
+  "eep": {
+   "self": "{{author}} eeps alone tonight >~>",
+   "noOne": "{{author}} eeps",
+   "others": "{{author}} eeps with {{targets}}",
+   "request": "{{author}} wants to eep together with you!",
+   "buttons": { "eep": "eep together~", "nope": "Nope away" }
+  },
+  "smile": {
+   "counted": "smiled at",
+   "self": "{{author}} smiles at themself, how nice",
+   "noOne": "{{author}} smiles >^<",
+   "others": "{{author}} smiles at {{targets}}",
+   "buttons": { "happy": "Be happy together!" }
+  },
+  "smug": {
+   "counted": "smugged at",
+   "self": "{{author}} smugs at themself, they probably did something dirty...",
+   "noOne": "{{author}} smugs at Chat",
+   "others": "{{author}} smugs at {{targets}}",
+   "buttons": { "poke": "Poke them" }
+  },
+  "snuggle": {
+   "self": "{{author}} snuggles with themself, try snuggling someone else maybe, you wouldn't look that lonely",
+   "others": "{{author}} snuggles with {{targets}}",
+   "request": "{{author}} wants to snuggle you!",
+   "buttons": { "snuggle": "Snuggle together~" }
+  },
+  "stare": {
+   "counted": "stared at",
+   "self": "{{author}} stares at themself, they are staring at themself!!",
+   "others": "{{author}} stares at {{targets}}",
+   "buttons": { "stare": "Stare back °-°" }
+  },
+  "wag": {
+   "counted": "wagged at",
+   "self": "{{author}} wags their tail at themself, adorable~",
+   "noOne": "{{author}} wags their tail at Chat",
+   "others": "{{author}} wags their tail at {{targets}}",
+   "buttons": { "fluff": "Fluff em!" }
+  },
+  "lapsleep": {
+   "counted": "offered a lap to sleep on",
+   "self": "{{author}} sleeps on their own lap, it seems they are quite agile",
+   "others": "{{author}} lets {{targets}} sleep on their lap",
+   "request": "{{author}} wants to sleep on your lap!",
+   "buttons": { "lapsleep": "Get comfy~" }
+  },
+  "think": {
+   "counted": "thought about",
+   "self": "{{author}} thinks about themself, must be a thinker",
+   "noOne": "{{author}} is thinking",
+   "others": "{{author}} thinks about {{targets}}"
+  },
+  "thumbsup": {
+   "counted": "given a thumbs up",
+   "self": "{{author}} agrees with themself",
+   "noOne": "{{author}} agrees with Chat",
+   "others": "{{author}} agrees with {{targets}}",
+   "buttons": { "handshake": "🤝" }
+  },
+  "tickle": {
+   "counted": "tickled",
+   "self": "{{author}} tickles themself, being able to tickle yourself is very rare",
+   "others": "{{author}} tickles {{targets}}",
+   "buttons": { "laugh": "Laugh ^-^", "scream": "Scream °O°", "run": "Run away!" }
+  },
+  "wave": {
+   "counted": "waved at",
+   "self": "{{author}} waves at Chat 👋",
+   "noOne": "{{author}} waves at Chat 👋",
+   "others": "{{author}} waves at {{targets}}",
+   "buttons": { "wave": "Wave back o/", "boop": "Boop them >~<" }
+  },
+  "wink": {
+   "counted": "winked at",
+   "self": "{{author}} winks at themself, for some reason..",
+   "noOne": "{{author}} winks at Chat c;",
+   "others": "{{author}} winks at {{targets}}"
+  },
+  "yawn": {
+   "counted": "yawned at",
+   "self": "{{author}} yawns at themself, sounds like someone needs a nap~",
+   "noOne": "{{author}} yawns",
+   "others": "{{author}} yawns at {{targets}}",
+   "buttons": { "cuddle": "Cuddle them", "boop": "Boop them!" }
+  },
+  "woof": {
+   "counted": "woofed at",
+   "self": "{{author}} Woof~ :3",
+   "noOne": "{{author}} Woof~ :3",
+   "others": "{{author}} woofs at {{targets}} :3",
+   "buttons": { "pat": "Pat them", "nya": "Nya~ ^~^" }
+  },
+  "nod": {
+   "counted": "nodded at",
+   "self": "{{author}} yep yep~",
+   "noOne": "{{author}} agrees with Chat",
+   "others": "{{author}} agrees with {{targets}}",
+   "buttons": { "handshake": "🤝" }
+  },
+  "nope": {
+   "counted": "noped at",
+   "self": "{{author}} uuuuuuuh nope-",
+   "noOne": "{{author}} nopes the heck away",
+   "others": "{{author}} disagrees with {{targets}}"
+  },
+  "spin": {
+   "counted": "spun around with",
+   "self": "{{author}} spins around, dizzy yet?",
+   "noOne": "{{author}} spins around",
+   "others": "{{author}} spins around with {{targets}}",
+   "request": "{{author}} wants to spin around with you!",
+   "buttons": { "spin": "Spin together~", "bonk": "Bonk them! >:(", "sip": "Sip some tea" }
+  },
+  "sip": {
+   "counted": "sipped tea with",
+   "self": "{{author}} sips from their own cup, how elegant",
+   "noOne": "{{author}} sips from their cup elegantly",
+   "others": "{{author}} sips from their cup with {{targets}}",
+   "request": "{{author}} wants to sip together with you!",
+   "buttons": { "bleh": "Bleehh, not thirsty >~>", "sip": "Sippies time" }
+  },
+  "kabedon": {
+   "counted": "kabedonned",
+   "self": "{{author}} kabedons themself, how does that even work??",
+   "others": "{{author}} gets kabedonned by {{targets}}",
+   "request": "{{author}} wants to kabedon you! >~<",
+   "buttons": { "kabedon": "Kabedon~", "shock": ":O shocking" }
+  },
+  "confused": {
+   "counted": "puzzled over",
+   "self": "{{author}} is confused",
+   "noOne": "{{author}} is confused",
+   "others": "{{author}} is confused by {{targets}}",
+   "buttons": { "pat": "Pat them", "spin": "Confuse them even more" }
+  },
+  "bleh": {
+   "counted": "bleh'd at",
+   "self": "{{author}} Bleeh! >:c",
+   "noOne": "{{author}} blehs at Chat",
+   "others": "{{author}} blehs at {{targets}}",
+   "buttons": { "pat": "Pat them", "bleh": "Bleh back!" }
+  },
+  "shock": {
+   "counted": "gasped at",
+   "self": "{{author}} is shocked by their own actions, how unexpected",
+   "noOne": "{{author}} is shocked",
+   "others": "{{author}} is shocked by {{targets}}",
+   "buttons": { "pat": "Pat them", "confused": "Be confused" }
+  }
+ },
+ "manager": {
+  "author": "RP Command Manager",
+  "desc": "Install state and controls for this server's RP commands.",
+  "toggle": "RP Commands",
+  "sync": "Sync Permissions",
+  "login": "Login",
+  "lastSync": "Last permission sync",
+  "runsToday": "Enable-runs today: {{count}}/2",
+  "syncing": "Syncing permissions…",
+  "willTake": "This can take until {{time}} to apply everywhere.",
+  "syncCooldown": "A sync ran within the last hour. Try again later.",
+  "dailyCap": "Discord limits guild-command creations per day. Try again tomorrow.",
+  "installFailed": "Couldn't install the RP commands. Please try again shortly."
+ },
+ "blocks": {
+  "author": "Blocked RP",
+  "blocked": "Blocked {{user}} from using RP commands on you.",
+  "globalBlocked": "Select commands nobody may use on you.",
+  "unblocked": "Unblocked {{user}}.",
+  "notBlocked": "That user was not blocked.",
+  "blockedCmds": "Blocked commands",
+  "availableCmds": "Available commands",
+  "allBlockedUsers": "Your blocked users and commands",
+  "globalRow": "Globally blocked commands",
+  "count": "{{count}}/{{total}} commands blocked",
+  "placeholder": "Toggle blocked commands…",
+  "unblockButton": "Unblock user"
+ },
+ "settings": {
+  "configTitle": "RP",
+  "overviewDescription": "Roleplay action commands with GIFs, chains and blocks.",
+  "groups": {
+   "general": "General",
+   "bot": "Custom Bot",
+   "presence": "Bot Presence",
+   "profile": "Bot Profile"
+  },
+  "fields": {
+   "active": "Enabled",
+   "legacy": "Legacy Mode",
+   "editReplies": "Edit Chain Messages",
+   "gifSize": "GIF Size",
+   "prefix": "Prefix",
+   "design": "Design",
+   "botToken": "Custom Bot Token",
+   "botSecret": "Custom Bot Client Secret",
+   "presenceType": "Activity Type",
+   "presenceText": "Activity Text",
+   "presenceEmoji": "Status Emoji",
+   "profileNick": "Nickname",
+   "profileAvatar": "Server Avatar",
+   "profileBanner": "Server Banner",
+   "profileBio": "Server Bio"
+  },
+  "descriptions": {
+   "active": "Installs or removes the RP commands in this server",
+   "legacy": "Plain action messages without buttons or a request flow",
+   "editReplies": "Responses edit the existing message instead of sending a new one",
+   "gifSize": "Show GIFs small (thumbnail) or full-width",
+   "prefix": "Message prefix for RP commands, e.g. h!hug",
+   "design": "A saved embed or component design for RP messages. Place RP reply buttons with the component builder's bind option. Placeholders: {{list}}",
+   "botToken": "Send RP messages as your own bot. Paste its token from the Discord Developer Portal, then invite that bot to this server.",
+   "botSecret": "The client secret from your bot's OAuth2 page in the Developer Portal. Admins need it to log in for the RP permission sync.",
+   "presenceType": "What the bot appears to be doing.",
+   "presenceText": "The text shown after the activity type.",
+   "presenceEmoji": "Emoji shown beside a Custom status.",
+   "profileNick": "The nickname the bot uses in this server.",
+   "profileAvatar": "Server-specific avatar. Paste a Discord image link.",
+   "profileBanner": "Server-specific banner. Paste a Discord image link.",
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box stays empty after you set it."
+  },
+  "gifSizes": { "thumbnail": "Thumbnail", "large": "Large" },
+  "options": {
+   "playing": "Playing",
+   "listening": "Listening to",
+   "watching": "Watching",
+   "competing": "Competing in",
+   "custom": "Custom"
+  },
+  "reasons": {
+   "customBotOnly": "Set a custom bot token first.",
+   "presenceTypeUnset": "Pick an activity type first.",
+   "customStatusOnly": "Only available with the Custom activity type."
+  },
+  "profileWriteFailed": "I could not update the profile. Check my permissions and try again.",
+  "presenceEmojiNotFound": "No emoji named {{name}} in this server."
+ },
+ "guide": {
+  "title": "RP Setup Guide",
+  "intro": "RP commands install automatically. Tune how responses look below.",
+  "advertText": "**New here?** The Setup Guide explains the RP options.",
+  "advertButton": "Setup Guide",
+  "enable": "Turn RP commands on"
+ },
+ "picker": {
+  "other": "Other…",
+  "title": "Reply to {{user}} with…",
+  "placeholder": "Pick an action",
+  "expired": "This picker has expired. Press Other… on the message again.",
+  "moods": { "affection": "Affection", "playful": "Playful", "reactions": "Reactions" }
+ },
+ "gifSrc": "GIF Source Anime:",
+ "botToken": {
+  "invalid": "That token was rejected by Discord. Copy it again from the Developer Portal.",
+  "keyMissing": "I could not securely store that token. Please report this."
+ },
+ "botSecret": {
+  "invalid": "Paste the client secret from your bot's OAuth2 page in the Developer Portal."
+ },
+ "count": {
+  "first": "{{target}} has been {{done}} for the first time, by {{author}}",
+  "all": "{{target}} has been {{done}} {{total}} times, all of them by {{author}}",
+  "some": "{{target}} has been {{done}} {{total}} times, {{mine}} of them by {{author}}"
+ },
+ "buttonActions": {
+  "slot1": "RP reply 1",
+  "slot2": "RP reply 2",
+  "slot3": "RP reply 3",
+  "other": "RP other actions"
+ },
+ "errors": {
+  "cantRP": "You can't use that on this user - they blocked it or you.",
+  "noUserMentioned": "No valid user given.",
+  "useDefaultRP": "Use this server's own RP commands instead.",
+  "notLoggedIn": "You need to log in first - use the Login button.",
+  "badScopes": "Your login lacks the required scope. Log in again.",
+  "notYours": "Only the mentioned users can use these.",
+  "manageGuildRequired": "You need the Manage Server permission to do that.",
+  "selfBlock": "You can't block yourself.",
+  "unknownCommand": "That isn't an RP command you can block.",
+  "blockCap": "You've reached the limit of blocked users. Unblock someone first."
+ }
+}

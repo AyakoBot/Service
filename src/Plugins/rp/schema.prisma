@@ -1,0 +1,87 @@
+//#region IGNORE
+
+generator client {
+ provider = "prisma-client-js"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+enum PresenceActivityType {
+ Playing
+ Listening
+ Watching
+ Competing
+ Custom
+}
+
+//#endregion
+
+enum GifSize {
+ Thumbnail
+ Large
+}
+
+enum BotKind {
+ Main
+ Plugin
+ Custom
+}
+
+model RPSetting {
+ id            String                @id @db.VarChar
+ guild         String                @db.VarChar
+ active        Boolean               @default(true)
+ legacy        Boolean               @default(false)
+ editReplies   Boolean               @default(true)
+ gifSize       GifSize               @default(Thumbnail)
+ prefix        String?               @db.VarChar
+ enableRuns    Int                   @default(0)
+ enableRunsDay Decimal?              @db.Decimal
+ lastSyncRun   Decimal?              @db.Decimal
+ embed         String?               @db.VarChar
+ components    String?               @db.VarChar
+ embedId          Decimal?          @db.Decimal
+ embedDesign      CustomEmbed?      @relation("RPSettingEmbed", fields: [embedId], references: [id], onDelete: Restrict)
+ componentsId     Decimal?          @db.Decimal
+ componentsDesign CustomComponents? @relation("RPSettingComponents", fields: [componentsId], references: [id], onDelete: Restrict)
+ botToken      String?               @db.VarChar
+ botSecret     String?               @db.VarChar
+ presenceType  PresenceActivityType?
+ presenceText  String?               @db.VarChar
+ presenceEmoji String?               @db.VarChar
+
+ @@index([guild])
+}
+
+model RPBlock {
+ userId        String   @db.VarChar
+ blockedUserId String   @default("0") @db.VarChar
+ commands      String[]
+
+ @@id([userId, blockedUserId])
+ @@index([userId])
+}
+
+model OauthToken {
+ userId       String   @db.VarChar
+ botId        String   @db.VarChar
+ kind         BotKind  @default(Main)
+ accessToken  String?  @db.VarChar
+ refreshToken String?  @db.VarChar
+ expires      Decimal? @db.Decimal
+ scopes       String[]
+
+ @@id([userId, botId])
+ @@unique([accessToken])
+}
+
+model RPCount {
+ command  String @db.VarChar
+ targetId String @db.VarChar
+ actorId  String @db.VarChar
+ count    Int    @default(0)
+
+ @@id([command, targetId, actorId])
+}
