@@ -149,6 +149,9 @@ export default class CustomRolesPlugin extends Plugin<Events, CustomRolesLanguag
     .onScheduleExpired(String(key))
     .catch((error: Error) => this.nonFatalError(error, 'customRoles.inactivitySweep')),
   );
+ }
+
+ start = () => {
   this.inactivity
    .arm()
    .catch((error: Error) => this.nonFatalError(error, 'customRoles.armInactivity'));
@@ -156,7 +159,7 @@ export default class CustomRolesPlugin extends Plugin<Events, CustomRolesLanguag
   this.rewards
    .reconcileEligibility()
    .catch((error: Error) => this.nonFatalError(error, 'customRoles.reconcileEligibility'));
- }
+ };
 
  onGuildRemoved = async (guildId: string) => {
   await Promise.all([

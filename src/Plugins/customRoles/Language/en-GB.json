@@ -48,7 +48,7 @@
  },
  "settings": {
   "configTitle": "Custom Roles",
-  "overviewDescription": "No matter how many Custom-Roles a User qualifies for, they can only ever create 1 Custom-Role. However if they qualify for multiple Custom-Roles and one of them allows them to set an Icon and/or Color while the other doesn't, they will be able to set an Icon and/or Color",
+  "overviewDescription": "A Member owns at most one Custom-Role. They get every perk that any Reward they qualify for allows.",
   "rowLabel": "Reward {{id}}",
   "rowSummary": "{{count}} qualifying Roles",
   "groups": {
@@ -61,7 +61,7 @@
    "reward": "Who qualifies for this Reward, and what they get for it.",
    "customRole": "The Custom-Role perk this Reward unlocks, and what its owner may change about it.",
    "shop": "How Members buy this Reward.",
-   "inactivity": "Wipe the Custom-Roles of members who stop being active. Applies to members who get their Custom-Role from this reward."
+   "inactivity": "Wipe the Custom-Roles of members who stop being active."
   },
   "fields": {
    "roles": "Qualifying Roles",
@@ -86,10 +86,10 @@
   "descriptions": {
    "active": "Whether this Reward is evaluated at all. Turning it off revokes every perk it granted.",
    "roles": "Holding any one of these Roles qualifies a Member for this Reward.",
-   "denyRoles": "Holding any one of these Roles disqualifies a Member, even if they hold a qualifying Role. Deny lists apply to keeping a perk, not only to gaining it.",
+   "denyRoles": "Holding any one of these Roles disqualifies a Member, even if they hold a qualifying Role. This applies to keeping a perk as well as gaining it.",
    "denyUsers": "These Users never qualify for this Reward, even while holding a qualifying Role.",
    "notifyChannel": "Where the unlock notification is posted. Leave empty to send it as a DM instead.",
-   "customRole": "Whether qualifying Members may own a Custom-Role. A Member only ever owns one, no matter how many Rewards they qualify for.",
+   "customRole": "Whether qualifying Members may own a Custom-Role.",
    "canSetColor": "Whether the owner may pick a solid colour for their Custom-Role.",
    "canSetIcon": "Whether the owner may set an icon on their Custom-Role. Requires the Role Icons Server feature.",
    "canSetGradient": "Whether the owner may set a two-colour gradient. Requires the Enhanced Role Colors Server feature.",
