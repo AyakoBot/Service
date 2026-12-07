@@ -15,6 +15,7 @@ import type Client from '../../../Classes/Client.js';
 import type { CreateData } from '../../../Types/prisma.js';
 import ephemeralNote from '../../../Util/ephemeralNote.js';
 import { getChannelOption, getStringOption } from '../../../Util/interactionOptions.js';
+import { designRefs } from '../../../Util/savedRef.js';
 import { origin } from '../constants.js';
 import type GiveawaysPlugin from '../Plugin.js';
 import { snapshotBonusRoles } from '../Util/bonusEntries.js';
@@ -28,6 +29,7 @@ import { templateOverrides, templatePlan, withDefaults } from '../Util/templateD
 import { GiveawayErrors } from './DBGiveaway.js';
 import Giveaway from './Giveaway.js';
 import { GiveawayOption, PanelOrigin } from './Routes.js';
+import { designColumns } from './templateSchema.js';
 
 type Sub = APIApplicationCommandInteractionDataSubcommandOption;
 
@@ -152,7 +154,11 @@ export default class GiveawayLauncher {
  ): Promise<GiveawayRow> => {
   const defaults = await giveawayDefaults.call(this.plugin, template.guild);
   const plan = templatePlan(template, defaults);
-  const design = await resolveTemplateDesign.call(this.plugin, template.guild, template);
+  const design = await resolveTemplateDesign.call(
+   this.plugin,
+   template.guild,
+   designRefs(template, designColumns),
+  );
 
   return this.launch({
    guildId: template.guild,

@@ -11,7 +11,7 @@ import { Colors } from '../../../Types/index.js';
 import interpolate from '../../../Util/interpolate.js';
 import { parseColor } from '../../../Util/parseColor.js';
 import { serverVars, type PlaceholderVars } from '../../../Util/placeholderVars.js';
-import { resolveSavedContent } from '../../../Util/savedRef.js';
+import { resolveSavedContent, type SavedDesignRefs } from '../../../Util/savedRef.js';
 import { GiveawayErrors } from '../Classes/DBGiveaway.js';
 import type GiveawaysPlugin from '../Plugin.js';
 
@@ -53,11 +53,11 @@ export const giveawayVars = async function (
 export const resolveTemplateDesign = async function (
  this: GiveawaysPlugin,
  guildId: string,
- names: { embed: string | null; components: string | null },
+ refs: SavedDesignRefs,
 ): Promise<Prisma.InputJsonValue | null> {
- if (!names.embed && !names.components) return null;
+ if (!refs.embed && !refs.components && !refs.embedId && !refs.componentsId) return null;
 
- const design = savedDesign(await resolveSavedContent(this.client, guildId, names));
+ const design = savedDesign(await resolveSavedContent.call(this.client, guildId, refs));
  if (!design) throw new Error(GiveawayErrors.invalidDesign);
  if (!designFits(design)) throw new Error(GiveawayErrors.designTooLarge);
 

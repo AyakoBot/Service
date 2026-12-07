@@ -1,5 +1,6 @@
 import { RequestHandlerError } from '@ayako/api';
 import type { Giveaway as GiveawayRow } from '@ayako/database';
+import { MIN_REMINDER_MS } from '@ayako/utility';
 import {
  ActionRowBuilder,
  ButtonBuilder,
@@ -24,7 +25,6 @@ import ephemeralNote from '../../../Util/ephemeralNote.js';
 import { findModalValue } from '../../../Util/findModalValue.js';
 import parseDuration from '../../../Util/parseDuration.js';
 import { PluginBotKey } from '../../../Util/pluginBotKey.js';
-import { minDurationMs } from '../../reminders/Classes/DBReminder.js';
 import type RemindersPlugin from '../../reminders/Plugin.js';
 import { origin } from '../constants.js';
 import type GiveawaysPlugin from '../Plugin.js';
@@ -91,7 +91,7 @@ export default class GiveawayReminders {
   const giveaway = await this.running(cmd.guild_id, messageId);
   const raw = findModalValue(cmd.data.components, RemindField.Duration) ?? '';
   const durationMs = parseDuration(raw) ?? 0;
-  if (durationMs < minDurationMs) throw new Error(GiveawayErrors.remindTooShort);
+  if (durationMs < MIN_REMINDER_MS) throw new Error(GiveawayErrors.remindTooShort);
 
   const row = await reminders.engine.schedule({
    userId,

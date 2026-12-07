@@ -7,7 +7,7 @@ import { createCrossAdvert } from '../../../Util/crossAdvert.js';
 import { renderPlaceholderList } from '../../../Util/messagePlaceholders.js';
 import parseHttpUrl from '../../../Util/parseHttpUrl.js';
 import { PluginBotKey } from '../../../Util/pluginBotKey.js';
-import { savedDesignField } from '../../../Util/savedRef.js';
+import { savedDesignField, type SavedDesignColumns } from '../../../Util/savedRef.js';
 import { EditorType } from '../../settings/EditorType.js';
 import {
  FieldArity,
@@ -49,6 +49,8 @@ type TemplateVirtualColumns = {
 type Row = GiveawayTemplate & TemplateVirtualColumns;
 
 const placeholderDoc = renderPlaceholderList(giveawayPlaceholders);
+
+export const designColumns: SavedDesignColumns = { embed: 'embed', components: 'components' };
 const templateCommand = `${commandName} ${GiveawayGroup.Start} ${GiveawayStartSub.FromTemplate}`;
 
 const nameTransform: FieldTransform = async (value, ctx) => {
@@ -363,11 +365,7 @@ const templateSchema: SettingsSchemaDef = {
      label: (t: GiveawaysTranslator) => t.templates.fields.design(),
      description: (t: GiveawaysTranslator) =>
       t.templates.descriptions.design({ list: placeholderDoc }),
-     ...savedDesignField(
-      'giveawayTemplate',
-      { embed: 'embed', components: 'components' },
-      designReserve,
-     ),
+     ...savedDesignField('giveawayTemplate', designColumns, designReserve),
     },
     {
      column: 'banner',

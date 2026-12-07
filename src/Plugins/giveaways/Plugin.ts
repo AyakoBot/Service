@@ -57,6 +57,7 @@ import messageDeleteBulk from './Events/MessageDeleteBulk/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
 import { giveawayDefaults } from './Util/giveawayDefaults.js';
 import { missingDefaultsText } from './Util/missingDefaults.js';
+import { reconcileRenders, renderExpired } from './Util/render.js';
 
 type Events =
  | GatewayDispatchEvents.InteractionCreate
@@ -264,12 +265,19 @@ export default class GiveawaysPlugin extends Plugin<Events, GiveawaysLanguage> {
   this.client.cache.on('scheduleExpired', (key: unknown) => {
    this.engine.onScheduleExpired(String(key));
    this.templates.onScheduleExpired(String(key));
+   renderExpired
+    .call(this, String(key))
+    .catch((e: Error) => this.nonFatalError(e, 'renderExpired'));
   });
+ }
+
+ start = () => {
   this.engine.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
   this.templates.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileTemplates'));
+  reconcileRenders.call(this).catch((e: Error) => this.nonFatalError(e, 'reconcileRenders'));
   this.syncMainCommand().catch((e: Error) => this.nonFatalError(e, 'syncMainCommand'));
   this.activity.start();
- }
+ };
 
  api = async (guildId: string) =>
   this.getAPI(guildId, (await giveawayDefaults.call(this, guildId)).botToken);

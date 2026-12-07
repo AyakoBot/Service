@@ -2,13 +2,24 @@ import { RequestHandlerError } from '@ayako/api';
 import type { Giveaway } from '@ayako/database';
 
 import { MessagePayload } from '../../../Classes/abstracts/MessagePayload.js';
+import {
+ arm,
+ claim,
+ dataKey,
+ disarm,
+ isArmed,
+ scanDataKeys,
+ stripDataPrefix,
+ stripMarkerPrefix,
+} from '../../../Util/schedule.js';
 import { coalesceMs, origin } from '../constants.js';
 import type GiveawaysPlugin from '../Plugin.js';
 
 import { authorAPI } from './authorAPI.js';
 import { resolveSurface } from './resolveSurface.js';
 
-const pending = new Map<string, NodeJS.Timeout>();
+const renderPrefix = 'giveaways:render:';
+const renderKey = (messageId: string) => `${renderPrefix}${messageId}`;
 
 const write = async function (this: GiveawaysPlugin, giveaway: Giveaway) {
  const api = await authorAPI.call(this, giveaway.guild, giveaway.channel, giveaway.message);
@@ -23,31 +34,43 @@ const write = async function (this: GiveawaysPlugin, giveaway: Giveaway) {
  if (res instanceof RequestHandlerError) this.nonFatalError(res, 'renderGiveaway');
 };
 
-export const cancelRender = (messageId: string) => {
- const timer = pending.get(messageId);
- if (!timer) return;
+const armRender = async function (this: GiveawaysPlugin, messageId: string) {
+ const key = renderKey(messageId);
+ if (await isArmed.call(this.client, key)) return;
 
- clearTimeout(timer);
- pending.delete(messageId);
+ await arm.call(this.client, key, '1', coalesceMs / 1000);
 };
 
 export const renderSoon = function (this: GiveawaysPlugin, messageId: string) {
- if (pending.has(messageId)) return;
+ armRender.call(this, messageId).catch((e: Error) => this.nonFatalError(e, 'renderSoon'));
+};
 
- const timer = setTimeout(() => {
-  pending.delete(messageId);
+export const cancelRender = function (this: GiveawaysPlugin, messageId: string) {
+ return disarm.call(this.client, renderKey(messageId));
+};
 
-  this.client.db.client.giveaway
-   .findUnique({ where: { message: messageId } })
-   .then((row) => (row ? write.call(this, row) : undefined))
-   .catch((e: Error) => this.nonFatalError(e, 'coalescedRender'));
- }, coalesceMs);
+export const renderExpired = async function (this: GiveawaysPlugin, rawKey: string) {
+ const key = stripMarkerPrefix(rawKey);
+ if (!key.startsWith(renderPrefix) || !this.isEnabled()) return;
+ if ((await claim.call(this.client, key)) === null) return;
 
- pending.set(messageId, timer);
+ const row = await this.client.db.client.giveaway.findUnique({
+  where: { message: key.slice(renderPrefix.length) },
+ });
+ if (row) await write.call(this, row);
+};
+
+export const reconcileRenders = async function (this: GiveawaysPlugin) {
+ const raws = await scanDataKeys.call(this.client, `${dataKey(renderPrefix)}*`);
+
+ for (const raw of raws) {
+  const key = stripDataPrefix(raw);
+  if (!(await isArmed.call(this.client, key))) await renderExpired.call(this, key);
+ }
 };
 
 export default async function renderGiveaway(this: GiveawaysPlugin, giveaway: Giveaway) {
- cancelRender(giveaway.message);
+ await cancelRender.call(this, giveaway.message);
 
  await write.call(this, giveaway);
 }

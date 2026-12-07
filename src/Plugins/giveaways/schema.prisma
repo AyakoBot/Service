@@ -126,6 +126,10 @@ model GiveawayTemplate {
  // Name of a CustomEmbed or CustomComponents row used as the design
  embed       String? @db.VarChar
  components  String? @db.VarChar
+ embedId          Decimal?          @db.Decimal
+ embedDesign      CustomEmbed?      @relation("GiveawayTemplateEmbed", fields: [embedId], references: [id], onDelete: Restrict)
+ componentsId     Decimal?          @db.Decimal
+ componentsDesign CustomComponents? @relation("GiveawayTemplateComponents", fields: [componentsId], references: [id], onDelete: Restrict)
  banner      String? @db.VarChar
  thumbnail   String? @db.VarChar
  accentColor String? @db.VarChar

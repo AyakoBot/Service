@@ -68,7 +68,7 @@ export default class GiveawayEngine {
   this.plugin.activity.forgetMessages(rows.map((row) => row.message));
 
   for (const giveaway of rows) {
-   cancelRender(giveaway.message);
+   await cancelRender.call(this.plugin, giveaway.message);
    await this.disarmAll(giveaway);
   }
 
