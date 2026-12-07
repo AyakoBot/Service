@@ -1,0 +1,113 @@
+//#region IGNORE
+
+generator client {
+ provider = "prisma-client-js"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+//#endregion
+
+enum RoleMode {
+ stack
+ replace
+}
+
+enum TierBasis {
+ total
+ run
+}
+
+enum RoleLifetime {
+ forever
+ boosting
+}
+
+model BoosterRoleSettings {
+ id    String @id @db.VarChar // guild id
+ guild String @unique @db.VarChar
+
+ active   Boolean  @default(false) // headerToggle
+ roleMode RoleMode @default(stack)
+ runGrace Int      @default(3) // days a gap may last without breaking a run
+
+ logChannels     String[] @db.VarChar
+ notification    Boolean  @default(false)
+ notifChannels   String[] @db.VarChar
+ notifEmbed      String?  @db.VarChar
+ notifComponents String?  @db.VarChar
+ notifEmbedId          Decimal?          @db.Decimal
+ notifEmbedDesign      CustomEmbed?      @relation("BoosterRoleSettingsNotifEmbed", fields: [notifEmbedId], references: [id], onDelete: Restrict)
+ notifComponentsId     Decimal?          @db.Decimal
+ notifComponentsDesign CustomComponents? @relation("BoosterRoleSettingsNotifComponents", fields: [notifComponentsId], references: [id], onDelete: Restrict)
+
+ returning        Boolean @default(false)
+ returnEmbed      String? @db.VarChar
+ returnComponents String? @db.VarChar
+ returnEmbedId          Decimal?          @db.Decimal
+ returnEmbedDesign      CustomEmbed?      @relation("BoosterRoleSettingsReturnEmbed", fields: [returnEmbedId], references: [id], onDelete: Restrict)
+ returnComponentsId     Decimal?          @db.Decimal
+ returnComponentsDesign CustomComponents? @relation("BoosterRoleSettingsReturnComponents", fields: [returnComponentsId], references: [id], onDelete: Restrict)
+
+ milestones          Boolean @default(false)
+ monthly             Boolean @default(false)
+ milestoneEmbed      String? @db.VarChar
+ milestoneComponents String? @db.VarChar
+ milestoneEmbedId          Decimal?          @db.Decimal
+ milestoneEmbedDesign      CustomEmbed?      @relation("BoosterRoleSettingsMilestoneEmbed", fields: [milestoneEmbedId], references: [id], onDelete: Restrict)
+ milestoneComponentsId     Decimal?          @db.Decimal
+ milestoneComponentsDesign CustomComponents? @relation("BoosterRoleSettingsMilestoneComponents", fields: [milestoneComponentsId], references: [id], onDelete: Restrict)
+
+ levelChanges    Boolean @default(false)
+ levelEmbed      String? @db.VarChar
+ levelComponents String? @db.VarChar
+ levelEmbedId          Decimal?          @db.Decimal
+ levelEmbedDesign      CustomEmbed?      @relation("BoosterRoleSettingsLevelEmbed", fields: [levelEmbedId], references: [id], onDelete: Restrict)
+ levelComponentsId     Decimal?          @db.Decimal
+ levelComponentsDesign CustomComponents? @relation("BoosterRoleSettingsLevelComponents", fields: [levelComponentsId], references: [id], onDelete: Restrict)
+ lastLevel       Int? // last seen premium_tier; null = seed silently
+
+ thankDM      Boolean @default(false)
+ dmEmbed      String? @db.VarChar
+ dmComponents String? @db.VarChar
+ dmEmbedId          Decimal?          @db.Decimal
+ dmEmbedDesign      CustomEmbed?      @relation("BoosterRoleSettingsDmEmbed", fields: [dmEmbedId], references: [id], onDelete: Restrict)
+ dmComponentsId     Decimal?          @db.Decimal
+ dmComponentsDesign CustomComponents? @relation("BoosterRoleSettingsDmComponents", fields: [dmComponentsId], references: [id], onDelete: Restrict)
+
+ @@index(guild)
+}
+
+model BoosterRole {
+ id       String       @id @db.VarChar // mintId
+ guild    String       @db.VarChar
+ days     Decimal      @default(0) @db.Decimal // threshold in days; non-null
+ roles    String[]     @db.VarChar
+ basis    TierBasis    @default(total)
+ lifetime RoleLifetime @default(forever)
+
+ @@index(guild)
+}
+
+model BoostTracker {
+ id    String   @id @db.VarChar // mintId
+ guild String   @db.VarChar
+ user  String   @db.VarChar
+ start Decimal  @db.Decimal // ms; Discord's premium_since
+ end   Decimal? @db.Decimal // ms; null = still boosting
+
+ @@unique([guild, user, start])
+ @@index([guild, user])
+ @@index([guild, end])
+}
+
+model BoostMilestone {
+ guild    String   @db.VarChar
+ user     String   @db.VarChar
+ tiers    String[] @db.VarChar // tier ids already announced
+ monthKey String?  @db.VarChar // "<runStart>:<months>" last announced
+
+ @@id([guild, user])
+}

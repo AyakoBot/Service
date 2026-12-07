@@ -1,0 +1,174 @@
+{
+ "settings": {
+  "configTitle": "Server-Boost Monitoring",
+  "overviewDescription": "Watch who boosts this Server, reward Boosters with Roles and celebrate every Boost.",
+  "rowLabel": "Booster Configuration",
+  "rowSummary": "Boost monitoring, announcements and Booster-Roles",
+  "groups": {
+   "monitoring": "Monitoring",
+   "boosterRoles": "Booster-Roles",
+   "announcement": "Announcements",
+   "milestones": "Milestones"
+  },
+  "sections": {
+   "monitoring": "Log every Boost start and stop to your Staff Channels.",
+   "boosterRoles": "Hand out Roles once a Member has boosted for long enough.",
+   "announcement": "Celebrate new and returning Boosters in public and thank them when they stop.",
+   "milestones": "Celebrate reached tiers, months in a row and Boost Level changes.",
+   "tierNote": "Total tiers count every day a Member has ever boosted. In-a-row tiers count their longest unbroken run. While-boosting Roles are removed when a Boost ends."
+  },
+  "fields": {
+   "logChannels": "Log Channels",
+   "notifChannels": "Announcement Channels",
+   "notification": "Announce new Boosts",
+   "notifDesign": "New Boost Message",
+   "returning": "Welcome back returning Boosters",
+   "returnDesign": "Returning Booster Message",
+   "milestones": "Announce reached tiers",
+   "monthly": "Announce every month in a row",
+   "milestoneDesign": "Milestone Message",
+   "levelChanges": "Announce Boost Level changes",
+   "levelDesign": "Boost Level Message",
+   "thankDM": "Thank Boosters by DM",
+   "dmDesign": "Thank-you DM",
+   "roleMode": "Role Mode",
+   "runGrace": "Run Grace Days"
+  },
+  "descriptions": {
+   "active": "Whether Boost monitoring runs in this Server.",
+   "logChannels": "The Channels receiving the Staff log for every Boost start and stop.",
+   "notifChannels": "The Channels receiving every public Boost announcement.",
+   "notification": "Whether a public message is posted when a Member starts boosting.",
+   "notifDesign": "The saved design posted for a new Boost. Placeholders: {{list}}",
+   "returning": "Whether a Member who boosted before gets the returning message instead of the new Boost message.",
+   "returnDesign": "The saved design posted for a returning Booster. Placeholders: {{list}}",
+   "milestones": "Whether a public message is posted when a Member reaches a Booster-Role tier.",
+   "monthly": "Whether a public message is posted for every full month a Member boosts in a row.",
+   "milestoneDesign": "The saved design posted for reached tiers and monthly anniversaries. Placeholders: {{list}}",
+   "levelChanges": "Whether a public message is posted when this Server gains or loses a Boost Level.",
+   "levelDesign": "The saved design posted when the Boost Level changes. Placeholders: {{list}}",
+   "thankDM": "Whether a Member gets a thank-you DM when their Boost ends.",
+   "dmDesign": "The saved design sent as the thank-you DM. Placeholders: {{list}}",
+   "roleMode": "How earned tier Roles combine.",
+   "runGrace": "How many days a Member may stop boosting without breaking their run, for example during a late renewal."
+  },
+  "options": {
+   "roleMode": {
+    "stack": "Stack: keep every earned tier",
+    "replace": "Replace: keep only the highest tier"
+   }
+  },
+  "actions": {
+   "tiers": "Booster-Role Tiers",
+   "tiersDesc": "Define how long a Member has to boost for each set of Roles.",
+   "tiersButton": "Edit Tiers",
+   "leaderboard": "Boost Leaderboard",
+   "leaderboardDesc": "See who has boosted this Server the longest.",
+   "leaderboardButton": "Open Leaderboard"
+  }
+ },
+ "guide": {
+  "title": "Boost Monitoring Setup",
+  "intro": "Choose who hears about a Boost and what Boosters get in return.",
+  "advertText": "Set up Boost monitoring step by step.",
+  "advertButton": "Set up Boosts",
+  "enable": "Enable Boost monitoring",
+  "enableNotification": "Enable the public announcement",
+  "economyHint": "To pay Boosters in currency, add an Economy Role Reward for the Server Booster Role or one of your tier Roles.",
+  "gates": {
+   "announcement": "Do you want a public message when someone boosts?"
+  }
+ },
+ "editors": {
+  "tiers": {
+   "title": "Booster-Role Tiers",
+   "line": "- {{tier}}, {{lifetime}}: {{roles}}",
+   "empty": "No tiers configured yet.",
+   "editPlaceholder": "Pick a tier to edit",
+   "rolesPlaceholder": "Pick the Roles for this tier",
+   "onFirstBoost": "On the first Boost",
+   "after": "After {{span}}",
+   "span": { "total": "{{threshold}} boosted", "run": "{{threshold}} in a row" },
+   "basis": { "total": "Counting: total", "run": "Counting: in a row" },
+   "lifetime": { "forever": "kept forever", "boosting": "while boosting" },
+   "lifetimeButton": { "forever": "Kept forever", "boosting": "While boosting" },
+   "threshold": "Threshold",
+   "thresholdTitle": "Boosted Time Threshold",
+   "thresholdPlaceholder": "Days, or months like 3m. 0 means on the first Boost",
+   "preset": "Discord Badge Steps",
+   "daysHint": "How many days a Member has to boost. 0 means on the first Boost.",
+   "rolesHint": "The Roles handed out at this tier.",
+   "counting": "Counting",
+   "roleLifetime": "Role Lifetime"
+  }
+ },
+ "units": {
+  "days": { "one": "1 day", "other": "{{amount}} days" },
+  "months": { "one": "1 month", "other": "{{amount}} months" }
+ },
+ "booster": {
+  "started": {
+   "author": "Boost started",
+   "description": "{{target}} started boosting this Server."
+  },
+  "stopped": {
+   "author": "Boost stopped",
+   "description": "{{target}} stopped boosting this Server."
+  },
+  "stackRoles": {
+   "author": "Booster-Roles updated",
+   "description": "{{target}} has boosted for {{days}} days in total and keeps every tier earned so far."
+  },
+  "replaceRoles": {
+   "author": "Booster-Roles updated",
+   "description": "{{target}} has boosted for {{days}} days in total and now holds only the highest tier."
+  }
+ },
+ "announce": {
+  "new": "{{user}} just boosted **{{server}}**! Thank you for the support.",
+  "returning": "{{user}} is boosting **{{server}}** again! Welcome back.",
+  "milestone": "{{user}} reached a Booster milestone: {{milestone}}. Thank you!",
+  "monthly": {
+   "one": "{{user}} has boosted **{{server}}** for a whole month in a row!",
+   "other": "{{user}} has boosted **{{server}}** for {{streak}} months in a row!"
+  },
+  "level": "**{{server}}** is now at Boost Level {{boosttier}} with {{boostcount}} Boosts.",
+  "thanks": "Thank you for boosting **{{server}}**, {{displayname}}! Your support meant a lot."
+ },
+ "leaderboard": {
+  "title": "Boost Leaderboard",
+  "basis": { "total": "-# Ranked by total boosted days", "run": "-# Ranked by the current run" },
+  "show": { "total": "Total", "run": "In a row" },
+  "line": "**#{{position}}** {{user}}: {{days}} days",
+  "lineSince": "**#{{position}}** {{user}}: {{days}} days, since {{since}}",
+  "empty": "Nobody has boosted this Server yet.",
+  "emptyRun": "Nobody is boosting this Server right now.",
+  "notRanked": "-# You are not on this leaderboard yet.",
+  "yourPosition": "-# You are **#{{position}}** with {{days}} days."
+ },
+ "rank": {
+  "title": "Boosts of {{user}}",
+  "total": "**Total:** {{total}}",
+  "run": "**Current run:** {{run}}, since {{since}}",
+  "noRun": "**Current run:** not boosting",
+  "longest": "**Longest run:** {{longest}}",
+  "next": "**Next tier:** {{tier}}, {{left}} to go",
+  "allReached": "**Next tier:** every tier reached",
+  "never": "{{user}} has never boosted this Server."
+ },
+ "reason": {
+  "boosters": "Boost monitoring"
+ },
+ "errors": {
+  "tierNotFound": "That tier no longer exists.",
+  "invalidThreshold": "The threshold has to be a whole number of days or months, like 90 or 3m.",
+  "roleMissing": "{{role}} no longer exists.",
+  "roleEveryone": "{{role}} is the @everyone Role and cannot be handed out.",
+  "roleManaged": "{{role}} is managed by an Integration and cannot be handed out.",
+  "roleAboveBot": "{{role}} is above my highest Role.",
+  "roleAboveExecutor": "{{role}} is above your highest Role.",
+  "botMissingManageRoles": "I am missing the Manage Roles permission.",
+  "rolesRejected": "Some Roles were rejected: {{reasons}}",
+  "invalidDays": "The threshold has to be a whole number of days, 0 or more."
+ }
+}
