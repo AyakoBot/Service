@@ -31,7 +31,7 @@ import {
 } from '../../Util/messagePlaceholders.js';
 import { PluginBotKey } from '../../Util/pluginBotKey.js';
 import stp from '../../Util/stp.js';
-import { savedDesignField } from '../../Util/savedRef.js';
+import { savedDesignField, type SavedDesignColumns } from '../../Util/savedRef.js';
 import type { TranslatorType } from '../../Util/translator.js';
 import { EditorType } from '../settings/EditorType.js';
 import { FieldArity, assertSchemaValid, type SettingsSchemaDef } from '../settings/SettingsSchema.js';
@@ -79,6 +79,8 @@ type ConfessionsVirtualColumns = {
 
 const placeholderList = renderPlaceholderList(confessionPlaceholders);
 const confessionAppends = 5;
+
+export const designColumns: SavedDesignColumns = { embed: 'embed', components: 'components' };
 
 const anonymityOff = (row: ConfessionSetting) => ({
  ok: row.anonymity === ConfessionAnonymity.Unmaskable,
@@ -155,8 +157,11 @@ export default class ConfessionsPlugin extends Plugin<Events, ConfessionsLanguag
   this.client.cache.on('scheduleExpired', (key: unknown) =>
    this.schedule.onScheduleExpired(String(key)),
   );
-  this.schedule.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
  }
+
+ start = () => {
+  this.schedule.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
+ };
 
  onGuildRemoved = async (guildId: string) => {
   await this.client.db.client.confessionSetting.deleteMany({ where: { guild: guildId } });
@@ -307,11 +312,7 @@ export default class ConfessionsPlugin extends Plugin<Events, ConfessionsLanguag
       label: (t: ConfessionsTranslator) => t.settings.fields.design(),
       description: (t: ConfessionsTranslator) =>
        t.settings.descriptions.design({ list: placeholderList }),
-      ...savedDesignField(
-       'confessionSetting',
-       { embed: 'embed', components: 'components' },
-       confessionAppends,
-      ),
+      ...savedDesignField('confessionSetting', designColumns, confessionAppends),
      },
     ],
    },

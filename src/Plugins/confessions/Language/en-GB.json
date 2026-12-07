@@ -141,10 +141,10 @@
   },
   "descriptions": {
    "active": "Turn confessions on or off.",
-   "mode": "Review holds every confession for staff approval. Screened only holds the ones your AutoMod rules flag. Direct posts everything immediately.",
-   "anonymity": "Hidden lets staff reveal and ban the real member. Anonymous never shows the member to staff, though bans and cooldowns still work without revealing who it is.",
+   "mode": "When confessions are held for staff approval.",
+   "anonymity": "How well the author is hidden from staff. Bans and cooldowns work in both modes.",
    "channel": "Where confessions are posted. In a forum channel, each confession becomes its own post.",
-   "autoThread": "Open a thread under every confession so members can discuss it. Has no effect in a forum channel, where every confession is already its own post.",
+   "autoThread": "Open a thread under every confession so members can discuss it. Has no effect in a forum channel.",
    "replies": "Show a Reply button under every confession so members can answer it anonymously. Turning this off also stops the button on older confessions from working.",
    "reviewChannel": "Staff-only channel where confessions wait for approval and member reports arrive.",
    "reviewerRoles": "Roles allowed to approve, reject and ban. Falls back to Manage Messages.",

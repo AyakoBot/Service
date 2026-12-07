@@ -9,8 +9,9 @@ import { MessagePayload } from '../../../Classes/abstracts/MessagePayload.js';
 import { EmoteName } from '../../../Classes/EmoteName.js';
 import type Client from '../../../Classes/Client.js';
 import { serverVars } from '../../../Util/placeholderVars.js';
-import { resolveSavedContent } from '../../../Util/savedRef.js';
+import { designRefs, resolveSavedContent } from '../../../Util/savedRef.js';
 import type ConfessionsPlugin from '../Plugin.js';
+import { designColumns } from '../Plugin.js';
 import { buttonEmoji } from '../../settings/Util/settingsEmotes.js';
 import {
  buildPost,
@@ -117,10 +118,11 @@ export default class ConfessionPublisher {
   view: ConfessionView,
   api: PluginAPI,
  ): Promise<MessagePayload> => {
-  const saved = await resolveSavedContent(this.client, settings.guild, {
-   embed: settings.embed,
-   components: settings.components,
-  });
+  const saved = await resolveSavedContent.call(
+   this.client,
+   settings.guild,
+   designRefs(settings, designColumns),
+  );
   const vars = {
    ...(await serverVars.call(this, settings.guild)),
    confession: view.content,

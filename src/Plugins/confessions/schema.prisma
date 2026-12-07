@@ -33,6 +33,10 @@ model ConfessionSetting {
  replies       Boolean             @default(true)
  embed         String?             @db.VarChar
  components    String?             @db.VarChar
+ embedId          Decimal?          @db.Decimal
+ embedDesign      CustomEmbed?      @relation("ConfessionSettingEmbed", fields: [embedId], references: [id], onDelete: Restrict)
+ componentsId     Decimal?          @db.Decimal
+ componentsDesign CustomComponents? @relation("ConfessionSettingComponents", fields: [componentsId], references: [id], onDelete: Restrict)
  nextNumber    Int                 @default(1)
  postJitter    Decimal             @default(0) @db.Decimal
  blockedRoles  String[]            @db.VarChar
