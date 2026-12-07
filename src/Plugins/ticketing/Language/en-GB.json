@@ -240,7 +240,11 @@
    "notFound": "That tier could not be found. It may have already been removed.",
    "nameRequired": "A tier name is required.",
    "forumTagBudget": "Too many tiers for unified-forum mode. The tiers and the ticket status tags together can be at most 20 forum tags.",
-   "saveFailed": "The tier could not be saved. Please try again."
+   "saveFailed": "The tier could not be saved. Please try again.",
+   "nameTooLong": "A tier name can be at most 80 characters.",
+   "invalidPlacement": "That placement does not fit this ticket system. Thread systems use a text or forum channel and the others use a category.",
+   "invalidRoles": "Pick at most 25 claim roles from this server. The everyone role cannot be a claim role.",
+   "invalidReminder": "The reminder must be a whole number of seconds, 0 or more."
   }
  },
  "panel": {
@@ -266,7 +270,8 @@
    "channelRequired": "Set a channel for this panel before posting it.",
    "kindsRequired": "Pick at least one ticket kind for this panel.",
    "noKinds": "Create a ticket system first; there are no kinds to list on a panel yet.",
-   "postFailed": "The panel could not be posted. Check the channel and the panel's kinds."
+   "postFailed": "The panel could not be posted. Check the channel and the panel's kinds.",
+   "noActiveKinds": "None of this panel's ticket kinds is active."
   }
  },
  "intake": {
@@ -314,14 +319,14 @@
   "deleteBlocked": "Close its {{count}} open ticket(s) first:\n{{list}}",
   "deleteBlockedMore": "...and {{count}} more.",
   "deleteBlockedArchived": "This system still holds {{count}} archived ticket(s), so it can't be deleted.\nTurn it off with the Active toggle instead to stop new tickets.",
-  "overviewDescription": "Each ticket system is its own setup - channels, staff, panels, and rules. Pick one to edit, or create another for a different kind of ticket.",
+  "overviewDescription": "Each ticket system has its own channels, staff, panels and rules. Pick one to edit, or create another for a different kind of ticket.",
   "systemSummary": "{{type}} · {{status}} · {{dm}}",
   "dmOn": "DM intake on",
   "dmOff": "DM intake off",
   "inviteBotLabel": "Invite the bot",
   "clearTokenLabel": "Clear the bot token",
   "botTokenCleared": "Custom bot token removed. This system now runs under the default bot.",
-  "inviteBotNoToken": "No custom bot is set for this system yet. Add a bot token first.",
+  "inviteBotNoToken": "Add a custom bot token first.",
   "inviteBotText": "Invite the custom bot using the button below.",
   "presenceEmojiNotFound": "No emoji `:{{name}}:` in this server. Use a Unicode emoji, or a custom emoji from this server.",
   "profileWriteFailed": "Discord rejected the profile change. Check the value is valid (nicknames are capped at 32 characters) and that the bot may change its nickname here.",
@@ -402,7 +407,7 @@
    "type": "Type of configuration to apply to tickets",
    "logMode": "Whether logs are posted to a channel or grouped into a thread",
    "allowCreatorClose": "Let the ticket creator close their own ticket",
-   "deleteOnClose": "Start deleting the ticket automatically once it is closed, so staff do not press Delete separately",
+   "deleteOnClose": "Start deleting the ticket automatically once it is closed",
    "category": "The category ticket-channels will be created under",
    "channel": "The channel ticket-threads will be created in",
    "nameTemplate": "How this system names Ticket channels, threads and forum posts. Press Variables to see what you can use.",
@@ -436,14 +441,14 @@
    "inactivityCloseAfter": "Close the ticket on its own this long after the warning. Use 0 to turn this off.",
    "remindRoles": "Roles pinged by the unclaimed reminder. If empty, the mention roles are used, then staff roles.",
    "remindUsers": "Users pinged by the unclaimed reminder. If empty, the mention users are used, then staff users.",
-   "botToken": "Run this ticket system under a different bot. The token is stored safely and never shown again.",
+   "botToken": "Run this ticket system under a different bot. The token is never shown again.",
    "inviteBot": "Generate an invite link for the configured custom bot",
    "clearToken": "Remove the custom bot so this system falls back to the default bot",
-   "presenceType": "What the custom bot's status shows - Playing, Listening to, Watching, Competing in, or a free-form Custom status.",
+   "presenceType": "What the custom bot's status shows.",
    "presenceText": "The status text. For Custom it is the status itself; otherwise it follows the verb, e.g. \"Listening to <text>\".",
    "presenceEmoji": "Emoji shown before a Custom status. Use a standard emoji or a custom one in <:name:id> form.",
-   "placementMode": "Escalated tickets go to a separate space per tier, or one shared forum where the tier is a tag.",
-   "forumChannel": "The forum or media channel that holds every ticket when you use the unified-forum option.",
+   "placementMode": "Where escalated tickets go.",
+   "forumChannel": "The forum or media channel that holds every ticket.",
    "allowTakeClaim": "Let a higher-tier staff member take a ticket that another staff member has already claimed.",
    "staffTierRoles": "Staff priority tiers, lowest to highest. A member's tier is the highest of these roles they have.",
    "ticketLimitTotal": "The most open tickets one user can have on this whole server at the same time. Use 0 for no limit.",
@@ -451,7 +456,7 @@
    "profileNick": "The name this bot shows under in this server. Shared with every ticket system using the same bot. Leave empty to use its default name.",
    "profileAvatar": "A Discord CDN image link for this bot's avatar in this server. Leave empty to remove it.",
    "profileBanner": "A Discord CDN image link for this bot's banner in this server. Leave empty to remove it.",
-   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box always looks empty even once set."
+   "profileBio": "Short bio on the bot profile in this server. Discord does not report it back, so this box stays empty after you set it."
   },
   "durations": {
    "off": "Off",
@@ -504,7 +509,7 @@
    "reminders": "Nudge staff about unclaimed or stale tickets.",
    "inactivity": "Warn ticket creators and auto-close tickets that go quiet.",
    "remindTargets": "Who gets pinged when a ticket goes unclaimed.",
-   "botIdentity": "Run this system under your own bot instead of the main one.",
+   "botIdentity": "Run this system under your own bot.",
    "presence": "Set the status your bot displays while it runs this system.",
    "profile": "Set the nickname, avatar, and banner your bot wears here.",
    "escalation": "Set up the tiers a ticket can move up to, and where those tickets go.",
@@ -513,7 +518,7 @@
   "clearTokenWarn": "Remove the custom bot from this system? It will run under the default bot instead.",
   "clearTokenWarnTickets": "Remove the custom bot from this system? {{count}} open DM ticket(s) live in DMs with that bot and will become unreachable. Their users can close them by messaging the new bot.",
   "clearTokenConfirmLabel": "Remove bot",
-  "clearTokenCancelled": "Cancelled. The custom bot is unchanged."
+  "clearTokenCancelled": "Cancelled."
  },
  "logs": {
   "logExplain": "Start your message with a reply prefix to send it to the ticket creator. Messages with no prefix stay staff-only.",
@@ -639,5 +644,25 @@
   "closedUnreachable": "Closed the Ticket because the member could not be reached",
   "closedByMember": "The member left the Ticket",
   "blockedStaffNote": "They also blocked new Tickets from this server for the time being."
+ },
+ "dashboard": {
+  "noTokenToClear": "This system has no custom bot.",
+  "system": "System",
+  "openDmTickets": "Open DM tickets",
+  "runsUnderDefault": "The system runs under the default bot.",
+  "strandedTickets": "{{count}} open DM ticket(s) become unreachable. Their users can close them by messaging the new bot.",
+  "postPanelTitle": "Post ticket panel",
+  "panelUpdated": "The posted panel is updated in place.",
+  "panelPosted": "A new panel is posted in that channel.",
+  "panelForumPost": "The panel is posted as a pinned forum post.",
+  "deleteTierTitle": "Delete escalation tier",
+  "moveTierTitle": "Move escalation tier",
+  "position": "Position",
+  "openTickets": "Open tickets at this tier",
+  "tierAdded": "A new tier is added at position {{position}}.",
+  "tierUpdated": "The tier is updated.",
+  "tierDeleted": "Tickets at this tier lose their tier.",
+  "tierMoved": "The tier moves to position {{position}}.",
+  "tierUnmoved": "The order stays the same."
  }
 }

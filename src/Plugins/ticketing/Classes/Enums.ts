@@ -127,6 +127,20 @@ export enum TierErrors {
  noReachableTiers = 'tier.noReachableTiers',
  tierNotFound = 'tier.tierNotFound',
  cannotReach = 'tier.cannotReach',
+ nameTooLong = 'tier.nameTooLong',
+ invalidPlacement = 'tier.invalidPlacement',
+ invalidRoles = 'tier.invalidRoles',
+ invalidReminder = 'tier.invalidReminder',
+}
+
+export enum TierOp {
+ Save = 'save',
+ Delete = 'delete',
+ Move = 'move',
+}
+
+export enum TicketSettingName {
+ Panels = 'ticket-panels',
 }
 
 export enum MoveDirection {

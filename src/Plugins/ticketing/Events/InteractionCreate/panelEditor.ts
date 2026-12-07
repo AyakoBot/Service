@@ -29,12 +29,20 @@ import { PageDirection } from '../../Classes/Enums.js';
 import { TicketRoute } from '../../Classes/Routes.js';
 import TicketPanel from '../../Classes/TicketPanel.js';
 import type TicketPlugin from '../../Plugin.js';
+import type { TicketTranslator } from '../../Plugin.js';
 import { authorizeManage } from '../../Util/authorizeManage.js';
+import { PanelRefusal, postablePanel } from '../../Util/panelPost.js';
 import { renderHubPanel } from '../../Util/renderPanel.js';
 import { systemDisplayLabel } from '../../Util/systemLabel.js';
 
 export const panelPageSize = 5;
 export const selectOptionLimit = 25;
+
+const panelPostNotes: Record<PanelRefusal, (t: TicketTranslator) => string> = {
+ [PanelRefusal.NotFound]: (t) => t.panel.errors.notFound(),
+ [PanelRefusal.NoChannel]: (t) => t.panel.errors.channelRequired(),
+ [PanelRefusal.NoKinds]: (t) => t.panel.errors.postFailed(),
+};
 
 export const buildPanelEditor = async function (
  this: TicketPlugin,
@@ -220,14 +228,9 @@ export const panelPost = async function (
  if (!(await authorizeManage.call(this, cmd))) return;
 
  const t = await this.t(cmd.guild_id);
- const panel = await TicketPanel.byId(this.client, args[0]);
-
- if (!panel || panel.guild !== cmd.guild_id) {
-  panelWarn.call(this, cmd, t.panel.errors.notFound());
-  return;
- }
- if (!panel.channel) {
-  panelWarn.call(this, cmd, t.panel.errors.channelRequired());
+ const panel = await postablePanel.call(this, cmd.guild_id, args[0]);
+ if (typeof panel === 'string') {
+  panelWarn.call(this, cmd, panelPostNotes[panel](t));
   return;
  }
 

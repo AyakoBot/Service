@@ -1,5 +1,3 @@
-import { TicketState } from '@ayako/database';
-import { decrypt, getBotIdFromToken } from '@ayako/utility';
 import { ActionRowBuilder, ButtonBuilder } from '@discordjs/builders';
 import {
  ButtonStyle,
@@ -12,6 +10,12 @@ import { MessagePayload } from '../../../../Classes/abstracts/MessagePayload.js'
 import { TicketRoute } from '../../Classes/Routes.js';
 import type TicketPlugin from '../../Plugin.js';
 import { authorizeManage } from '../../Util/authorizeManage.js';
+import {
+ botInviteUrl,
+ clearSystemToken,
+ strandedDmTickets,
+ ticketSystemOf,
+} from '../../Util/botIdentity.js';
 
 const reply = function (
  this: TicketPlugin,
@@ -47,13 +51,7 @@ export const clearBotToken = async function (
 
  const t = await this.t(cmd.guild_id);
 
- const stranded = await this.client.db.client.ticket.count({
-  where: {
-   settingsId,
-   dm: { not: null },
-   state: { in: [TicketState.opened, TicketState.claimed] },
-  },
- });
+ const stranded = await strandedDmTickets.call(this, settingsId);
 
  const warning = stranded
   ? t.settings.clearTokenWarnTickets({ count: String(stranded) })
@@ -86,12 +84,7 @@ export const clearBotTokenConfirm = async function (
 
  const t = await this.t(cmd.guild_id);
 
- await this.client.db.client.ticketSetting.updateMany({
-  where: { id: settingsId, guild: cmd.guild_id },
-  data: { botToken: null },
- });
- this.invalidateGuildAPI(cmd.guild_id);
- this.reconcileSatellites();
+ await clearSystemToken.call(this, cmd.guild_id, settingsId);
 
  update.call(this, cmd, t.settings.botTokenCleared());
 };
@@ -116,25 +109,18 @@ export const inviteBot = async function (
 
  const [settingsId] = args;
  const t = await this.t(cmd.guild_id);
- const row = await this.client.db.client.ticketSetting.findFirst({
-  where: { id: settingsId, guild: cmd.guild_id },
- });
+ const row = await ticketSystemOf.call(this, cmd.guild_id, settingsId);
 
  if (!row?.botToken) {
   reply.call(this, cmd, t.settings.inviteBotNoToken());
   return;
  }
 
- let botId: string;
- try {
-  botId = getBotIdFromToken(decrypt(row.botToken));
- } catch (error) {
-  this.nonFatalError(error as Error, `${this.name} inviteBot botId`);
+ const url = botInviteUrl.call(this, row.botToken);
+ if (!url) {
   reply.call(this, cmd, t.botToken.invalid());
   return;
  }
-
- const url = `https://discord.com/oauth2/authorize?client_id=${botId}&permissions=${this.customBotPerms.toString()}&scope=bot+applications.commands`;
 
  const inviteRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
   new ButtonBuilder()

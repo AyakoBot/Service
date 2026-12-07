@@ -25,6 +25,7 @@ import TicketPanel from '../Classes/TicketPanel.js';
 import type TicketPlugin from '../Plugin.js';
 
 export const buttonLimit = 5;
+export const forumChannelTypes: ChannelType[] = [ChannelType.GuildForum, ChannelType.GuildMedia];
 
 const kindLabel = (settings: TicketSetting, fallback: string) =>
  (settings.panelButtonLabel || fallback).slice(0, 80);
@@ -144,7 +145,7 @@ const postOrEdit = async function (
  postName: string,
 ): Promise<string | null> {
  const channel = await this.client.cache.channels.get(channelId);
- if (channel && [ChannelType.GuildForum, ChannelType.GuildMedia].includes(channel.type)) {
+ if (channel && forumChannelTypes.includes(channel.type)) {
   return forumPostOrEdit.call(this, guildId, channelId, currentMessage, payload, postName);
  }
 
@@ -173,16 +174,22 @@ const postOrEdit = async function (
  return sent && 'id' in sent ? sent.id : null;
 };
 
+export const activePanelKinds = function (
+ this: TicketPlugin,
+ panel: TicketPanelRow,
+): Promise<TicketSetting[]> {
+ return this.client.db.client.ticketSetting.findMany({
+  where: { id: { in: panel.kinds.map((k) => String(k)) }, guild: panel.guild, active: true },
+ });
+};
+
 export const renderHubPanel = async function (
  this: TicketPlugin,
  panel: TicketPanelRow,
 ): Promise<string | null> {
  if (!panel.channel) return null;
 
- const ids = panel.kinds.map((k) => String(k));
- const kinds = await this.client.db.client.ticketSetting.findMany({
-  where: { id: { in: ids }, guild: panel.guild, active: true },
- });
+ const kinds = await activePanelKinds.call(this, panel);
  if (!kinds.length) return null;
 
  const t = await this.t(panel.guild);

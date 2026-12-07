@@ -35,6 +35,7 @@ import Plugin, {
 import type Client from '../../Classes/Client.js';
 import { EmoteName } from '../../Classes/EmoteName.js';
 import type { ButtonAction } from '../../Util/buttonActions.js';
+import type { ActionCard, ActionResult } from '../../Util/dashboardAccess.js';
 import { withServerPlaceholders } from '../../Util/messagePlaceholders.js';
 import type { TranslatorType } from '../../Util/translator.js';
 import { EditorType } from '../settings/Plugin.js';
@@ -45,6 +46,8 @@ import {
 } from '../settings/SettingsSchema.js';
 
 import { ticketCommand } from './Classes/Commands.js';
+import { TicketSettingName } from './Classes/Enums.js';
+import panelsSchema from './Classes/panelsSchema.js';
 import {
  forceOpenCommandName,
  tagCommandName,
@@ -60,11 +63,14 @@ import threadDelete from './Events/ThreadDelete/index.js';
 import threadUpdate from './Events/ThreadUpdate/index.js';
 import en from './Language/en-GB.json' with { type: 'json' };
 import TicketReminders from './Reminders/TicketReminders.js';
+import * as botIdentity from './Util/botIdentity.js';
 import { BotProfilePart, botProfileImageTransform, botProfileVirtual } from './Util/botProfile.js';
 import { botTokenTransform } from './Util/botTokenTransform.js';
+import * as panelPost from './Util/panelPost.js';
 import { presenceEmojiTransform } from './Util/presenceEmojiTransform.js';
 import { systemDisplayLabel } from './Util/systemLabel.js';
 import { nameHelpText, nameTemplateMax } from './Util/ticketName.js';
+import * as tierMethods from './Util/tierMethods.js';
 import { typeSwitchTransform } from './Util/typeSwitchTransform.js';
 
 type Events =
@@ -76,7 +82,7 @@ type Events =
  | GatewayDispatchEvents.ChannelDelete
  | GatewayDispatchEvents.ThreadDelete;
 type APILanguage = typeof en;
-type TicketTranslator = TranslatorType<APILanguage> & { base: BaseLang };
+export type TicketTranslator = TranslatorType<APILanguage> & { base: BaseLang };
 type TicketVirtualColumns = {
  profileNick: string | null;
  profileAvatar: string | null;
@@ -151,7 +157,7 @@ export default class TicketPlugin extends Plugin<Events, APILanguage> {
   PermissionFlagsBits.AddReactions;
 
  reminders: TicketReminders;
- satellitesControl: RedisWrapperInterface;
+ satellitesControl?: RedisWrapperInterface;
 
  /* eslint-disable @typescript-eslint/naming-convention */
  languageFiles = {
@@ -204,11 +210,15 @@ export default class TicketPlugin extends Plugin<Events, APILanguage> {
 
   this.logger.setLevel(LogLevel.silly);
   assertSchemaValid(this.settingsSchema);
+  assertSchemaValid(panelsSchema);
 
   this.reminders = new TicketReminders(this);
   this.client.cache.on('scheduleExpired', (key: unknown) =>
    this.reminders.onScheduleExpired(String(key)),
   );
+ }
+
+ start = () => {
   this.reminders.reconcile().catch((e: Error) => this.nonFatalError(e, 'reconcileSchedules'));
 
   this.satellitesControl = createRedisWrapper({ db: 0 });
@@ -225,7 +235,7 @@ export default class TicketPlugin extends Plugin<Events, APILanguage> {
     this.nonFatalError(e as Error, 'satelliteInvalid');
    }
   });
- }
+ };
 
  invalidateToken = async (cipher: string): Promise<void> => {
   await this.client.db.client.ticketSetting.updateMany({
@@ -294,6 +304,59 @@ export default class TicketPlugin extends Plugin<Events, APILanguage> {
   this.reconcileSatellites();
  };
 
+ botInviteLink = (
+  guildId: string,
+  userId: string,
+  settingsId: string,
+ ): Promise<{ url: string }> => botIdentity.botInviteLink.call(this, guildId, userId, settingsId);
+
+ checkClearBotToken = (
+  guildId: string,
+  userId: string,
+  settingsId: string,
+ ): Promise<ActionCard> => botIdentity.checkClearBotToken.call(this, guildId, userId, settingsId);
+
+ runClearBotToken = (
+  guildId: string,
+  userId: string,
+  settingsId: string,
+ ): Promise<ActionResult> => botIdentity.runClearBotToken.call(this, guildId, userId, settingsId);
+
+ checkPostTicketPanel = (
+  guildId: string,
+  userId: string,
+  panelId: string,
+ ): Promise<ActionCard> => panelPost.checkPostTicketPanel.call(this, guildId, userId, panelId);
+
+ runPostTicketPanel = (
+  guildId: string,
+  userId: string,
+  panelId: string,
+ ): Promise<ActionResult> => panelPost.runPostTicketPanel.call(this, guildId, userId, panelId);
+
+ listTiers = (
+  guildId: string,
+  userId: string,
+  settingsId: string,
+ ): Promise<tierMethods.TierView[]> =>
+  tierMethods.listTiers.call(this, guildId, userId, settingsId);
+
+ checkTierChange = (
+  guildId: string,
+  userId: string,
+  settingsId: string,
+  change: tierMethods.TierChange,
+ ): Promise<ActionCard> =>
+  tierMethods.checkTierChange.call(this, guildId, userId, settingsId, change);
+
+ applyTierChange = (
+  guildId: string,
+  userId: string,
+  settingsId: string,
+  change: tierMethods.TierChange,
+ ): Promise<{ tiers: tierMethods.TierView[] }> =>
+  tierMethods.applyTierChange.call(this, guildId, userId, settingsId, change);
+
  getCommands = () => ({
   commands: [
    new SlashCommandBuilder()
@@ -329,6 +392,8 @@ export default class TicketPlugin extends Plugin<Events, APILanguage> {
    },
   ],
  });
+
+ extraSchemas = { [TicketSettingName.Panels]: panelsSchema };
 
  settingsSchema: SettingsSchemaDef = {
   table: 'ticketSetting',

@@ -21,7 +21,7 @@ import TicketPanel from '../../Classes/TicketPanel.js';
 import type TicketPlugin from '../../Plugin.js';
 import { authorizeManage } from '../../Util/authorizeManage.js';
 import { renderHubPanel } from '../../Util/renderPanel.js';
-import { systemDisplayLabel } from '../../Util/systemLabel.js';
+import { kindOptionLabel, systemDisplayLabel } from '../../Util/systemLabel.js';
 
 import { buildPanelEditor, panelWarn, selectOptionLimit } from './panelEditor.js';
 
@@ -32,7 +32,7 @@ const kindOptions = (
 ) =>
  kinds.slice(0, selectOptionLimit).map((kind) =>
   new StringSelectMenuOptionBuilder()
-   .setLabel(systemDisplayLabel(t, kind).slice(0, 100))
+   .setLabel(kindOptionLabel(t, kind))
    .setValue(String(kind.id))
    .setDefault(selected.includes(String(kind.id))),
  );

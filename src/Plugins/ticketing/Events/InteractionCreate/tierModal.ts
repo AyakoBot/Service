@@ -17,9 +17,11 @@ import { formatDurationSeconds, parseDurationSeconds } from '../../../../Util/du
 import { findModalValue, findModalValues } from '../../../../Util/findModalValue.js';
 import { TierErrors } from '../../Classes/Enums.js';
 import { TicketRoute } from '../../Classes/Routes.js';
-import TicketTierEntry, { type TierInput } from '../../Classes/TicketTierEntry.js';
+import TicketTierEntry from '../../Classes/TicketTierEntry.js';
 import type TicketPlugin from '../../Plugin.js';
 import { authorizeManage } from '../../Util/authorizeManage.js';
+import { ticketSystemOf } from '../../Util/botIdentity.js';
+import { checkTierFields, translateTierError } from '../../Util/tierInput.js';
 
 import { buildTierEditor, tierWarn } from './tierManage.js';
 
@@ -141,35 +143,29 @@ export const tierSave = async function (
  const [settingsId, tierId] = args;
  const entry = new TicketTierEntry(this.client, settingsId);
 
- const settings = await this.client.db.client.ticketSetting.findUnique({
-  where: { id: settingsId },
- });
+ const settings = await ticketSystemOf.call(this, cmd.guild_id, settingsId);
  if (!settings) {
   tierWarn.call(this, cmd, t.errors.settingsNotFound());
   return;
  }
 
- const name = (findModalValue(cmd.data.components, 'name') || '').trim();
- if (!name) {
-  tierWarn.call(this, cmd, t.tierEditor.errors.nameRequired());
-  return;
- }
-
- const reminderSeconds = parseDurationSeconds(
-  findModalValue(cmd.data.components, 'reminderSeconds') ?? '',
- );
- if (reminderSeconds === null) {
-  tierWarn.call(this, cmd, t.base.errors.invalidDuration());
-  return;
- }
-
- const input: TierInput = {
-  name,
+ const input = checkTierFields({
+  name: findModalValue(cmd.data.components, 'name') || '',
   claimRoles: findModalValues(cmd.data.components, 'claimRoles'),
   category: findModalValues(cmd.data.components, 'category')[0] ?? null,
   channel: findModalValues(cmd.data.components, 'channel')[0] ?? null,
-  reminderSeconds,
- };
+  reminderSeconds:
+   parseDurationSeconds(findModalValue(cmd.data.components, 'reminderSeconds') ?? '') ??
+   Number.NaN,
+ });
+ if (input === TierErrors.invalidReminder) {
+  tierWarn.call(this, cmd, t.base.errors.invalidDuration());
+  return;
+ }
+ if (typeof input === 'string') {
+  tierWarn.call(this, cmd, translateTierError.call(this, t, new Error(input)));
+  return;
+ }
 
  const result = await (tierId ? entry.edit(settings, tierId, input) : entry.create(settings, input))
   .then(() => null)
@@ -183,22 +179,4 @@ export const tierSave = async function (
  const tiers = await entry.list();
  const payload = await buildTierEditor.call(this, cmd.guild_id, settingsId, tiers, 0);
  payload.update(cmd);
-};
-
-const translateTierError = function (
- this: TicketPlugin,
- t: Awaited<ReturnType<TicketPlugin['t']>>,
- error: Error,
-): string {
- switch (error.message) {
-  case TierErrors.forumTagBudget:
-   return t.tierEditor.errors.forumTagBudget();
-  case TierErrors.notFound:
-   return t.tierEditor.errors.notFound();
-  case TierErrors.nameRequired:
-   return t.tierEditor.errors.nameRequired();
-  default:
-   this.nonFatalError(error, 'tierSave');
-   return t.tierEditor.errors.saveFailed();
- }
 };
